@@ -1,0 +1,92 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block title %}Billing — E-Hospitality{% endblock %}
+{% block page_title %}Billing & Payments{% endblock %}
+{% block page_sub %}Your invoices and payment history{% endblock %}
+{% block notif_badge %}₹{{ total_due|floatformat:0 }} due{% endblock %}
+
+{% block nav_items %}
+<a href="{% url 'patient:dashboard' %}" class="nav-item" data-role="patient">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="1.5" y="1.5" width="13" height="13" rx="2"/><path d="M5 8h6M8 5v6"/></svg>Dashboard
+</a>
+<a href="{% url 'patient:appointments' %}" class="nav-item" data-role="patient">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="1.5" y="3" width="13" height="11.5" rx="1.8"/><path d="M5.5 1.5v3M10.5 1.5v3M1.5 7h13"/></svg>Appointments
+</a>
+<a href="{% url 'patient:medical_history' %}" class="nav-item" data-role="patient">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M8 13.5S1.5 9.5 1.5 5.5a3 3 0 015.5-1.65A3 3 0 0114.5 5.5c0 4-6.5 8-6.5 8z"/></svg>Medical History
+</a>
+<a href="{% url 'patient:prescriptions' %}" class="nav-item" data-role="patient">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="3.5" y="1.5" width="9" height="13" rx="1.5"/><path d="M6 5.5h4M6 8h4M6 10.5h2"/></svg>Prescriptions
+</a>
+<a href="{% url 'patient:billing' %}" class="nav-item active" data-role="patient">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="1.5" y="4" width="13" height="9" rx="1.8"/><path d="M1.5 7.5h13"/></svg>Billing
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="stat-row" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:18px;">
+  <div class="stat-card">
+    <div class="stat-label">Outstanding Balance</div>
+    <div class="stat-val" style="color:var(--warn);">₹{{ total_due|floatformat:0 }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Total Bills</div>
+    <div class="stat-val">{{ bills.count }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Insurance</div>
+    <div class="stat-val" style="font-size:13px;">Star Health</div>
+    <div class="stat-delta up">₹5 lakh cover</div>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-head">
+    <span class="panel-title">Invoice History</span>
+    <span class="panel-action">{{ bills.count }} records</span>
+  </div>
+  {% if bills %}
+  <table class="user-table">
+    <tr>
+      <th>Description</th><th>Amount</th><th>Due Date</th><th>Status</th>
+    </tr>
+    {% for bill in bills %}
+    <tr>
+      <td>{{ bill.description }}</td>
+      <td><strong style="font-weight:600;">₹{{ bill.amount }}</strong></td>
+      <td>{{ bill.due_date|date:"d M Y" }}</td>
+      <td><span class="status-pill {{ bill.status_class }}">{{ bill.get_status_display }}</span></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <!-- Demo billing data -->
+  <table class="user-table">
+    <tr><th>Description</th><th>Amount</th><th>Due Date</th><th>Status</th></tr>
+    <tr>
+      <td>Cardiology Consultation — Apr 9</td>
+      <td><strong style="font-weight:600;">₹1,200</strong></td>
+      <td>1 May 2026</td>
+      <td><span class="status-pill s-pending">Pending</span></td>
+    </tr>
+    <tr>
+      <td>Lab Tests (HbA1c, Lipid Panel)</td>
+      <td><strong style="font-weight:600;">₹1,200</strong></td>
+      <td>1 May 2026</td>
+      <td><span class="status-pill s-pending">Pending</span></td>
+    </tr>
+    <tr>
+      <td>Echocardiogram — Feb 28</td>
+      <td><strong style="font-weight:600;">₹3,500</strong></td>
+      <td>15 Mar 2026</td>
+      <td><span class="status-pill s-confirmed">Paid</span></td>
+    </tr>
+    <tr>
+      <td>Annual Health Checkup — Jan 10</td>
+      <td><strong style="font-weight:600;">₹2,800</strong></td>
+      <td>25 Jan 2026</td>
+      <td><span class="status-pill s-confirmed">Paid</span></td>
+    </tr>
+  </table>
+  {% endif %}
+</div>
+{% endblock %}

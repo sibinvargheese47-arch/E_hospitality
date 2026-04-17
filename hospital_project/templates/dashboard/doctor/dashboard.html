@@ -1,0 +1,194 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block title %}Doctor Dashboard — E-Hospitality{% endblock %}
+{% block page_title %}Dr. {{ request.user.get_full_name|default:"Sharma" }}'s Dashboard{% endblock %}
+{% block page_sub %}Cardiology · Thursday, 9 April 2026{% endblock %}
+{% block notif_badge %}5 new{% endblock %}
+
+{% block nav_items %}
+<a href="{% url 'doctor_panel:dashboard' %}" class="nav-item active" data-role="doctor">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="1.5" y="1.5" width="13" height="13" rx="2"/><path d="M5 8h6M8 5v6"/></svg>Overview
+</a>
+<a href="{% url 'doctor_panel:patients' %}" class="nav-item" data-role="doctor">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="5.5" cy="5.5" r="2.5"/><path d="M1 14c0-2.761 2.015-5 4.5-5s4.5 2.239 4.5 5"/><circle cx="12" cy="5.5" r="2"/><path d="M10.5 14c0-1.657.895-3.1 2.5-3.8"/></svg>Patient Management
+</a>
+<a href="{% url 'doctor_panel:schedule' %}" class="nav-item" data-role="doctor">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="1.5" y="3" width="13" height="11.5" rx="1.8"/><path d="M5.5 1.5v3M10.5 1.5v3M1.5 7h13"/></svg>My Schedule
+</a>
+<a href="{% url 'doctor_panel:eprescribe' %}" class="nav-item" data-role="doctor">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="3.5" y="1.5" width="9" height="13" rx="1.5"/><path d="M6 5.5h4M6 8h4M6 10.5h2"/></svg>E-Prescribing
+</a>
+{% endblock %}
+
+{% block content %}
+
+<!-- ── STAT CARDS ── -->
+<div class="stat-row">
+  <div class="stat-card">
+    <div class="stat-label">TODAY'S PATIENTS</div>
+    <div class="stat-val">{% if total_patients %}{{ total_patients }}{% else %}11{% endif %}</div>
+    <div class="stat-delta up">{% if total_patients %}Under care{% else %}3 remaining{% endif %}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">PRESCRIPTIONS SENT</div>
+    <div class="stat-val">{% if prescriptions_today %}{{ prescriptions_today }}{% else %}8{% endif %}</div>
+    <div class="stat-delta up">Today</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">CRITICAL ALERTS</div>
+    <div class="stat-val" style="color:var(--danger,#c0392b);">{% if critical_count %}{{ critical_count }}{% else %}2{% endif %}</div>
+    <div class="stat-delta down">Review needed</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">NEXT APPOINTMENT</div>
+    <div class="stat-val" style="font-size:16px;font-weight:700;">
+      {% if next_appt %}{{ next_appt.appointment_date|date:"g:i A" }}{% else %}10:30 AM{% endif %}
+    </div>
+    <div class="stat-delta" style="color:var(--forest);">
+      {% if next_appt %}{{ next_appt.patient.get_full_name|default:next_appt.patient.username }}{% else %}Arjun Kumar{% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- ── TWO COLUMN ── -->
+<div class="two-col">
+
+  <!-- TODAY'S SCHEDULE -->
+  <div class="panel">
+    <div class="panel-head">
+      <span class="panel-title">Today's Schedule</span>
+      <a href="{% url 'doctor_panel:schedule' %}" class="panel-action">Full view →</a>
+    </div>
+    {% if today_appts %}
+    <div class="appt-list">
+      {% for appt in today_appts %}
+      <div class="appt-row">
+        <div class="appt-time" style="width:44px;font-size:12px;font-weight:600;color:var(--text2);">{{ appt.appointment_date|date:"g:i" }}</div>
+        <div class="appt-dot" style="background:{% if appt.status == 'confirmed' or appt.status == 'completed' %}var(--forest){% elif appt.status == 'pending' %}var(--warn,#e6a817){% else %}var(--burgundy,#8b2244){% endif %}"></div>
+        <div class="appt-info" style="flex:1;">
+          <div class="appt-name">{{ appt.patient.get_full_name|default:appt.patient.username }}</div>
+          <div class="appt-dept">{{ appt.department }}{% if appt.notes %} · {{ appt.notes }}{% endif %}</div>
+        </div>
+        <span class="status-pill {{ appt.status_class }}">{{ appt.get_status_display }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <!-- Demo — matches screenshot exactly -->
+    <div class="appt-list">
+      <div class="appt-row">
+        <div class="appt-time" style="width:44px;font-size:12px;font-weight:600;color:var(--text2);">9:00</div>
+        <div class="appt-dot" style="background:var(--forest)"></div>
+        <div class="appt-info" style="flex:1;">
+          <div class="appt-name">Meena Pillai</div>
+          <div class="appt-dept">Follow-up · Echo results</div>
+        </div>
+        <span class="status-pill s-confirmed">Done</span>
+      </div>
+      <div class="appt-row">
+        <div class="appt-time" style="width:44px;font-size:12px;font-weight:600;color:var(--text2);">10:30</div>
+        <div class="appt-dot" style="background:var(--warn,#e6a817)"></div>
+        <div class="appt-info" style="flex:1;">
+          <div class="appt-name">Arjun Kumar</div>
+          <div class="appt-dept">Routine · Diabetes + BP</div>
+        </div>
+        <span class="status-pill s-pending">Next</span>
+      </div>
+      <div class="appt-row">
+        <div class="appt-time" style="width:44px;font-size:12px;font-weight:600;color:var(--text2);">11:30</div>
+        <div class="appt-dot" style="background:var(--burgundy,#8b2244)"></div>
+        <div class="appt-info" style="flex:1;">
+          <div class="appt-name">Krishnan Nair</div>
+          <div class="appt-dept">Urgent · Chest pain</div>
+        </div>
+        <span class="status-pill s-cancelled" style="color:var(--burgundy,#8b2244);border-color:var(--burgundy,#8b2244);background:transparent;">Urgent</span>
+      </div>
+      <div class="appt-row">
+        <div class="appt-time" style="width:44px;font-size:12px;font-weight:600;color:var(--text2);">2:00</div>
+        <div class="appt-dot" style="background:var(--forest)"></div>
+        <div class="appt-info" style="flex:1;">
+          <div class="appt-name">Latha Suresh</div>
+          <div class="appt-dept">Cardiology · Arrhythmia follow-up</div>
+        </div>
+        <span class="status-pill s-confirmed">Scheduled</span>
+      </div>
+      <div class="appt-row">
+        <div class="appt-time" style="width:44px;font-size:12px;font-weight:600;color:var(--text2);">3:30</div>
+        <div class="appt-dot" style="background:var(--warn,#e6a817)"></div>
+        <div class="appt-info" style="flex:1;">
+          <div class="appt-name">New Patient</div>
+          <div class="appt-dept">Referral from Dr. Nair · Hypertension</div>
+        </div>
+        <span class="status-pill s-pending">Pending</span>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- RECENT PRESCRIPTIONS -->
+  <div class="panel">
+    <div class="panel-head">
+      <span class="panel-title">Recent Prescriptions</span>
+      <a href="{% url 'doctor_panel:eprescribe' %}" class="panel-action">New Rx →</a>
+    </div>
+    {% if recent_rx %}
+    <div class="med-list">
+      {% for rx in recent_rx %}
+      <div class="med-row">
+        <div class="med-icon" style="background:{% cycle 'var(--forest-pale)' 'var(--sapphire-pale)' 'var(--gold-pale)' %}">💊</div>
+        <div style="flex:1;">
+          <div class="med-name">{{ rx.patient.get_full_name|default:rx.patient.username }}</div>
+          <div class="med-dose">{% for med in rx.medications_list %}{{ med }}{% if not forloop.last %}, {% endif %}{% endfor %}</div>
+        </div>
+        <div class="med-freq" style="color:var(--text2);font-size:11.5px;">{{ rx.get_status_display }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <!-- Demo — matches screenshot exactly -->
+    <div class="med-list">
+      <div class="med-row">
+        <div class="med-icon" style="background:var(--forest-pale);font-size:18px;">💊</div>
+        <div style="flex:1;">
+          <div class="med-name">Meena Pillai</div>
+          <div class="med-dose">Bisoprolol 5mg · 1× daily</div>
+        </div>
+        <div class="med-freq" style="color:var(--text2);font-size:11.5px;">Sent</div>
+      </div>
+      <div class="med-row">
+        <div class="med-icon" style="background:var(--sapphire-pale,#eef2ff);font-size:18px;">💊</div>
+        <div style="flex:1;">
+          <div class="med-name">Arjun Kumar</div>
+          <div class="med-dose">Metformin 500mg · 2× daily</div>
+        </div>
+        <div class="med-freq" style="color:var(--text2);font-size:11.5px;">Sent</div>
+      </div>
+      <div class="med-row">
+        <div class="med-icon" style="background:var(--gold-pale,#fdf6e3);font-size:18px;">💊</div>
+        <div style="flex:1;">
+          <div class="med-name">Krishnan Nair</div>
+          <div class="med-dose">Isosorbide Mononitrate 20mg · 2× daily</div>
+        </div>
+        <div class="med-freq" style="color:var(--text2);font-size:11.5px;">Sent</div>
+      </div>
+      <div class="med-row">
+        <div class="med-icon" style="background:var(--forest-pale);font-size:18px;">💊</div>
+        <div style="flex:1;">
+          <div class="med-name">Latha Suresh</div>
+          <div class="med-dose">Flecainide 50mg · 2× daily</div>
+        </div>
+        <div class="med-freq" style="color:var(--text2);font-size:11.5px;">Dispensed</div>
+      </div>
+      <div class="med-row">
+        <div class="med-icon" style="background:var(--sapphire-pale,#eef2ff);font-size:18px;">💊</div>
+        <div style="flex:1;">
+          <div class="med-name">Arjun Kumar</div>
+          <div class="med-dose">Amlodipine 5mg · 1× daily</div>
+        </div>
+        <div class="med-freq" style="color:var(--text2);font-size:11.5px;">Dispensed</div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

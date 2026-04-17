@@ -1,0 +1,113 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block title %}User Management — E-Hospitality{% endblock %}
+{% block page_title %}User Management{% endblock %}
+{% block page_sub %}Manage patients, doctors and staff accounts{% endblock %}
+{% block notif_badge %}{{ users.count }} users{% endblock %}
+
+{% block nav_items %}
+<a href="{% url 'admin_panel:dashboard' %}" class="nav-item" data-role="admin">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="1.5" y="1.5" width="13" height="13" rx="2"/><path d="M5 8h6M8 5v6"/></svg>Overview
+</a>
+<a href="{% url 'admin_panel:user_management' %}" class="nav-item active" data-role="admin">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="5.5" cy="5.5" r="2.5"/><path d="M1 14c0-2.761 2.015-5 4.5-5s4.5 2.239 4.5 5"/><circle cx="12" cy="5.5" r="2"/><path d="M10.5 14c0-1.657.895-3.1 2.5-3.8"/></svg>User Management
+</a>
+<a href="{% url 'admin_panel:facility' %}" class="nav-item" data-role="admin">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="2.5" y="5.5" width="11" height="9" rx="1"/><path d="M1 5.5l7-4 7 4"/><path d="M6.5 14.5V10h3v4.5"/></svg>Facility Management
+</a>
+<a href="{% url 'admin_panel:appointments' %}" class="nav-item" data-role="admin">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="1.5" y="3" width="13" height="11.5" rx="1.8"/><path d="M5.5 1.5v3M10.5 1.5v3M1.5 7h13"/></svg>Appointment Mgmt
+</a>
+<a href="{% url 'admin_panel:billing' %}" class="nav-item" data-role="admin">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="1.5" y="4" width="13" height="9" rx="1.8"/><path d="M1.5 7.5h13"/></svg>Billing
+</a>
+{% endblock %}
+
+{% block content %}
+<!-- ADD USER FORM -->
+<div class="panel" style="margin-bottom:20px;">
+  <div class="panel-head">
+    <span class="panel-title">Create New User</span>
+    <button class="rx-btn" onclick="toggleForm()" type="button" id="form-toggle-btn">+ Add User</button>
+  </div>
+  <div id="user-form-wrap" style="display:none;">
+    <form method="post" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      {% csrf_token %}
+      {% for field in form %}
+      <div class="fgroup" {% if field.name == 'password1' or field.name == 'password2' or field.name == 'date_of_birth' %}style="grid-column:span 1"{% endif %}>
+        <label class="flabel">{{ field.label }}</label>
+        {{ field }}
+        {% if field.errors %}<div style="color:var(--danger);font-size:11px;margin-top:4px;">{{ field.errors.0 }}</div>{% endif %}
+      </div>
+      {% endfor %}
+      <div style="grid-column:span 2;display:flex;gap:10px;justify-content:flex-end;margin-top:8px;">
+        <button type="button" onclick="toggleForm()" class="rx-btn" style="background:var(--cream);color:var(--text2);border-color:var(--border2);box-shadow:none;">Cancel</button>
+        <button type="submit" class="rx-btn">Create User</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- FILTER TABS -->
+<div class="login-tabs" style="max-width:340px;margin-bottom:16px;">
+  <a href="?" class="ltab {% if not role_filter %}active{% endif %}" style="text-decoration:none;">All</a>
+  <a href="?role=patient" class="ltab patient {% if role_filter == 'patient' %}active{% endif %}" style="text-decoration:none;">Patients</a>
+  <a href="?role=doctor" class="ltab doctor {% if role_filter == 'doctor' %}active{% endif %}" style="text-decoration:none;">Doctors</a>
+  <a href="?role=admin" class="ltab admin {% if role_filter == 'admin' %}active{% endif %}" style="text-decoration:none;">Admins</a>
+</div>
+
+<!-- USERS TABLE -->
+<div class="panel">
+  <div class="panel-head">
+    <span class="panel-title">All Users</span>
+    <span class="panel-action">{{ users.count }} found</span>
+  </div>
+  <table class="user-table">
+    <tr>
+      <th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th>
+    </tr>
+    {% for u in users %}
+    <tr>
+      <td><strong style="font-weight:600;">{{ u.get_full_name|default:u.username }}</strong></td>
+      <td style="color:var(--text2);">{{ u.email }}</td>
+      <td><span class="role-badge rb-{{ u.role }}">{{ u.get_role_display }}</span></td>
+      <td>
+        <span class="status-pill {% if u.is_active %}s-confirmed{% else %}s-cancelled{% endif %}">
+          {% if u.is_active %}Active{% else %}Inactive{% endif %}
+        </span>
+      </td>
+      <td>
+        {% if u != request.user %}
+        <form method="post" action="{% url 'admin_panel:toggle_user' u.pk %}" style="display:inline;">
+          {% csrf_token %}
+          <button type="submit" style="font-size:11px;font-weight:700;color:var(--gold);background:none;border:none;cursor:pointer;">
+            {% if u.is_active %}Deactivate{% else %}Activate{% endif %}
+          </button>
+        </form>
+        {% else %}
+        <span style="font-size:11px;color:var(--text3);">You</span>
+        {% endif %}
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5" style="text-align:center;padding:28px;color:var(--text3);">No users found.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function toggleForm() {
+  const wrap = document.getElementById('user-form-wrap');
+  const btn = document.getElementById('form-toggle-btn');
+  const visible = wrap.style.display !== 'none';
+  wrap.style.display = visible ? 'none' : 'block';
+  btn.textContent = visible ? '+ Add User' : '✕ Cancel';
+}
+// Style the form inputs from Django
+document.querySelectorAll('#user-form-wrap input, #user-form-wrap select').forEach(el => {
+  el.className = 'finput';
+  el.style.width = '100%';
+});
+</script>
+{% endblock %}

@@ -1,0 +1,195 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Sign In — E-Hospitality Premium Healthcare Suite</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="{% static 'css/main.css' %}"/>
+</head>
+<body>
+<div id="login-screen">
+  <div class="login-left">
+    <div class="login-left-orb"></div>
+    <div class="login-left-orb2"></div>
+    <div class="ll-top">
+      <div class="ll-cross">
+        <svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20"/></svg>
+      </div>
+      <div class="ll-brand"><em>E&#8209;Hospitality</em></div>
+      <div class="ll-sub">Integrated Healthcare Suite</div>
+    </div>
+    <div class="ll-mid">
+      <div class="ll-quote">"Excellence in care begins with excellence in management."</div>
+      <div class="ll-rule"></div>
+      <div class="ll-features">
+        <div class="ll-feat"><span class="ll-feat-dot"></span>Role-Based Secure Access Control</div>
+        <div class="ll-feat"><span class="ll-feat-dot" style="animation-delay:.3s"></span>Real-Time Patient &amp; Doctor Portals</div>
+        <div class="ll-feat"><span class="ll-feat-dot" style="animation-delay:.6s"></span>E-Prescribing &amp; Digital Health Records</div>
+        <div class="ll-feat"><span class="ll-feat-dot" style="animation-delay:.9s"></span>HIPAA Compliant &amp; End-to-End Encrypted</div>
+      </div>
+    </div>
+    <div class="ll-foot">&copy; 2026 E-Hospitality Systems &middot; Kollam, Kerala</div>
+  </div>
+
+  <div class="login-right">
+    <div class="lr-wrap">
+      <div class="lr-greeting">
+        <div class="lr-greeting-sub">Secure Portal Access</div>
+        <div class="lr-greeting-title">Sign in to your account</div>
+      </div>
+
+      <div class="login-tabs" id="login-role-tabs">
+        <button class="ltab patient {% if selected_role == 'patient' %}active{% endif %}" onclick="switchTab('patient')" type="button" id="ltab-patient">
+          <svg class="ltab-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="8" cy="5.5" r="2.5"/><path d="M2.5 14c0-3.038 2.462-5.5 5.5-5.5s5.5 2.462 5.5 5.5"/></svg>
+          Patient
+        </button>
+        <button class="ltab admin {% if selected_role == 'admin' %}active{% endif %}" onclick="switchTab('admin')" type="button" id="ltab-admin">
+          <svg class="ltab-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="2" y="8.5" width="12" height="6" rx="1.2"/><path d="M5 8.5V6a3 3 0 016 0v2.5"/></svg>
+          Admin
+        </button>
+        <button class="ltab doctor {% if selected_role == 'doctor' %}active{% endif %}" onclick="switchTab('doctor')" type="button" id="ltab-doctor">
+          <svg class="ltab-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M8 2v12M4 6h3a1 1 0 002 0h3"/></svg>
+          Doctor
+        </button>
+      </div>
+
+      <form method="post" action="{% url 'accounts:login' %}" id="login-form">
+        {% csrf_token %}
+        <input type="hidden" name="role" id="role-field" value="{{ selected_role }}"/>
+        <div class="login-card">
+          <div class="lcard-top role-{{ selected_role }}" id="lcard-top">
+            <div class="role-pill rp-{{ selected_role }}" id="l-role-pill">
+              {% if selected_role == 'patient' %}
+              <svg width="10" height="10" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="6" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M2 14c0-3.314 2.686-6 6-6s6 2.686 6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg> Patient Portal
+              {% elif selected_role == 'admin' %}
+              <svg width="10" height="10" viewBox="0 0 16 16" fill="none"><rect x="2" y="8" width="12" height="7" rx="1.5" stroke="currentColor" stroke-width="1.5"/><path d="M5 8V5.5a3 3 0 016 0V8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg> Admin Panel
+              {% else %}
+              <svg width="10" height="10" viewBox="0 0 16 16" fill="none"><path d="M8 2v12M4 7h3a1 1 0 002 0h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg> Doctor Portal
+              {% endif %}
+            </div>
+            <div class="lcard-title" id="l-title">
+              {% if selected_role == 'admin' %}Admin access{% elif selected_role == 'doctor' %}Doctor portal{% else %}Welcome back{% endif %}
+            </div>
+            <div class="lcard-desc" id="l-desc">
+              {% if selected_role == 'admin' %}Restricted to authorised hospital administrators only.{% elif selected_role == 'doctor' %}Access patient records, schedules, and e-prescriptions.{% else %}Sign in to view your health records and appointments.{% endif %}
+            </div>
+          </div>
+          <div class="lcard-body">
+            <div class="cred-hint" id="l-hint">
+              <strong>Demo credentials</strong><br>
+              {% if selected_role == 'patient' %}Email: <strong>patient@ehospital.com</strong><br>Password: <strong>Patient@123</strong>
+              {% elif selected_role == 'admin' %}Email: <strong>admin@ehospital.com</strong><br>Password: <strong>Admin@456</strong>
+              {% else %}Email: <strong>doctor@ehospital.com</strong><br>Password: <strong>Doctor@789</strong>{% endif %}
+            </div>
+            {% if error %}<div class="err-msg" style="margin-bottom:10px;text-align:left;">{{ error }}</div>{% endif %}
+            <div class="fgroup">
+              <label class="flabel" for="l-user">Email / Username</label>
+              <input class="finput{% if error %} error{% endif %}" type="text" id="l-user" name="username" placeholder="Enter your email" autocomplete="username" value="{{ request.POST.username|default:'' }}"/>
+            </div>
+            <div class="fgroup">
+              <label class="flabel" for="l-pass">Password</label>
+              <div class="pwrap">
+                <input class="finput{% if error %} error{% endif %}" type="password" id="l-pass" name="password" placeholder="Enter your password" autocomplete="current-password"/>
+                <button class="eye-btn" onclick="toggleEye(event)" id="l-eye" type="button" aria-label="Toggle password visibility">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+            </div>
+            <button class="login-btn lbtn-{{ selected_role }}" id="l-btn" type="submit">
+              Sign in to {% if selected_role == 'admin' %}Admin Panel{% elif selected_role == 'doctor' %}Doctor Portal{% else %}Patient Portal{% endif %}
+            </button>
+            <div class="err-msg" id="l-err"></div>
+            <div class="forgot-row"><a href="#">Forgot your password?</a></div>
+          </div>
+        </div>
+      </form>
+
+      <div class="login-footer">
+        <svg class="lf-lock" viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="8" rx="1.5" stroke="currentColor" stroke-width="1.5"/><path d="M5 7V5.5a3 3 0 016 0V7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        End-to-end encrypted &nbsp;&middot;&nbsp; HIPAA Compliant
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const ROLE_META = {
+  patient: {
+    pillClass:'rp-patient', btnClass:'lbtn-patient', topClass:'role-patient',
+    btnText:'Sign in to Patient Portal', cardTitle:'Welcome back',
+    cardDesc:'Sign in to view your health records and appointments.',
+    pillHTML:'<svg width="10" height="10" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="6" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M2 14c0-3.314 2.686-6 6-6s6 2.686 6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg> Patient Portal',
+    email:'patient@ehospital.com', password:'Patient@123'
+  },
+  admin: {
+    pillClass:'rp-admin', btnClass:'lbtn-admin', topClass:'role-admin',
+    btnText:'Sign in to Admin Panel', cardTitle:'Admin access',
+    cardDesc:'Restricted to authorised hospital administrators only.',
+    pillHTML:'<svg width="10" height="10" viewBox="0 0 16 16" fill="none"><rect x="2" y="8" width="12" height="7" rx="1.5" stroke="currentColor" stroke-width="1.5"/><path d="M5 8V5.5a3 3 0 016 0V8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg> Admin Panel',
+    email:'admin@ehospital.com', password:'Admin@456'
+  },
+  doctor: {
+    pillClass:'rp-doctor', btnClass:'lbtn-doctor', topClass:'role-doctor',
+    btnText:'Sign in to Doctor Portal', cardTitle:'Doctor portal',
+    cardDesc:'Access patient records, schedules, and e-prescriptions.',
+    pillHTML:'<svg width="10" height="10" viewBox="0 0 16 16" fill="none"><path d="M8 2v12M4 7h3a1 1 0 002 0h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg> Doctor Portal',
+    email:'doctor@ehospital.com', password:'Doctor@789'
+  }
+};
+let eyeOpen = false;
+
+function switchTab(role) {
+  const m = ROLE_META[role];
+  document.getElementById('role-field').value = role;
+  document.querySelectorAll('.ltab').forEach(b => b.classList.toggle('active', b.id === 'ltab-' + role));
+  document.getElementById('lcard-top').className = 'lcard-top ' + m.topClass;
+  const pill = document.getElementById('l-role-pill');
+  pill.className = 'role-pill ' + m.pillClass;
+  pill.innerHTML = m.pillHTML;
+  document.getElementById('l-title').textContent = m.cardTitle;
+  document.getElementById('l-desc').textContent = m.cardDesc;
+  document.getElementById('l-hint').innerHTML = '<strong>Demo credentials</strong><br>Email: <strong>' + m.email + '</strong><br>Password: <strong>' + m.password + '</strong>';
+  const btn = document.getElementById('l-btn');
+  btn.className = 'login-btn ' + m.btnClass;
+  btn.textContent = m.btnText;
+  document.getElementById('l-err').textContent = '';
+  document.getElementById('l-user').classList.remove('error');
+  document.getElementById('l-pass').classList.remove('error');
+  eyeOpen = false;
+  document.getElementById('l-pass').type = 'password';
+  resetEye();
+}
+
+function toggleEye(e) {
+  e.preventDefault();
+  eyeOpen = !eyeOpen;
+  document.getElementById('l-pass').type = eyeOpen ? 'text' : 'password';
+  if (eyeOpen) {
+    document.getElementById('l-eye').innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+  } else {
+    resetEye();
+  }
+}
+function resetEye() {
+  document.getElementById('l-eye').innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+}
+
+document.getElementById('login-form').addEventListener('submit', function(e) {
+  const u = document.getElementById('l-user').value.trim();
+  const p = document.getElementById('l-pass').value.trim();
+  const errEl = document.getElementById('l-err');
+  if (!u) { document.getElementById('l-user').classList.add('error'); errEl.textContent = 'Please enter your email.'; e.preventDefault(); return; }
+  if (!p) { document.getElementById('l-pass').classList.add('error'); errEl.textContent = 'Please enter your password.'; e.preventDefault(); return; }
+});
+['l-user','l-pass'].forEach(id => {
+  document.getElementById(id).addEventListener('focus', function() {
+    this.classList.remove('error');
+    document.getElementById('l-err').textContent = '';
+  });
+});
+</script>
+</body>
+</html>

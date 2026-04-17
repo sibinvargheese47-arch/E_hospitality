@@ -1,0 +1,68 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block title %}Appointments — Admin{% endblock %}
+{% block page_title %}Appointment Management{% endblock %}
+{% block page_sub %}Coordinate schedules across departments{% endblock %}
+{% block notif_badge %}{{ appointments.count }} total{% endblock %}
+
+{% block nav_items %}
+<a href="{% url 'admin_panel:dashboard' %}" class="nav-item" data-role="admin">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="1.5" y="1.5" width="13" height="13" rx="2"/><path d="M5 8h6M8 5v6"/></svg>Overview
+</a>
+<a href="{% url 'admin_panel:user_management' %}" class="nav-item" data-role="admin">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="5.5" cy="5.5" r="2.5"/><path d="M1 14c0-2.761 2.015-5 4.5-5s4.5 2.239 4.5 5"/><circle cx="12" cy="5.5" r="2"/><path d="M10.5 14c0-1.657.895-3.1 2.5-3.8"/></svg>User Management
+</a>
+<a href="{% url 'admin_panel:facility' %}" class="nav-item" data-role="admin">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="2.5" y="5.5" width="11" height="9" rx="1"/><path d="M1 5.5l7-4 7 4"/><path d="M6.5 14.5V10h3v4.5"/></svg>Facility Management
+</a>
+<a href="{% url 'admin_panel:appointments' %}" class="nav-item active" data-role="admin">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="1.5" y="3" width="13" height="11.5" rx="1.8"/><path d="M5.5 1.5v3M10.5 1.5v3M1.5 7h13"/></svg>Appointment Mgmt
+</a>
+<a href="{% url 'admin_panel:billing' %}" class="nav-item" data-role="admin">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="1.5" y="4" width="13" height="9" rx="1.8"/><path d="M1.5 7.5h13"/></svg>Billing
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-head">
+    <span class="panel-title">All Appointments — All Departments</span>
+    <span class="panel-action">{{ appointments.count }} records</span>
+  </div>
+  {% if appointments %}
+  <table class="user-table">
+    <tr><th>Patient</th><th>Doctor</th><th>Date &amp; Time</th><th>Department</th><th>Status</th></tr>
+    {% for appt in appointments %}
+    <tr>
+      <td><strong style="font-weight:600;">{{ appt.patient.get_full_name|default:appt.patient.username }}</strong></td>
+      <td>Dr. {{ appt.doctor.get_full_name|default:appt.doctor.username }}</td>
+      <td style="color:var(--text2);">{{ appt.appointment_date|date:"d M Y, g:i A" }}</td>
+      <td>{{ appt.department }}{% if appt.location %}<br><span style="font-size:10.5px;color:var(--text3);">{{ appt.location }}</span>{% endif %}</td>
+      <td><span class="status-pill {{ appt.status_class }}">{{ appt.get_status_display }}</span></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <!-- Demo data -->
+  <div class="appt-list">
+    <div class="appt-row">
+      <div class="appt-time">9:00</div>
+      <div class="appt-dot" style="background:var(--forest)"></div>
+      <div class="appt-info"><div class="appt-name">Arjun Kumar → Dr. Deepa Sharma</div><div class="appt-dept">Cardiology · Block A</div></div>
+      <span class="status-pill s-confirmed">Confirmed</span>
+    </div>
+    <div class="appt-row">
+      <div class="appt-time">9:30</div>
+      <div class="appt-dot" style="background:var(--warn)"></div>
+      <div class="appt-info"><div class="appt-name">Rekha Iyer → Dr. Anita Pillai</div><div class="appt-dept">Endocrinology · OPD</div></div>
+      <span class="status-pill s-pending">Pending</span>
+    </div>
+    <div class="appt-row">
+      <div class="appt-time">10:00</div>
+      <div class="appt-dot" style="background:var(--forest)"></div>
+      <div class="appt-info"><div class="appt-name">Mohan Das → Dr. Rajan Nair</div><div class="appt-dept">Radiology · Imaging Centre</div></div>
+      <span class="status-pill s-confirmed">Confirmed</span>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

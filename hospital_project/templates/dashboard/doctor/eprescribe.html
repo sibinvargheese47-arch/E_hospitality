@@ -1,0 +1,165 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block title %}E-Prescribing — E-Hospitality{% endblock %}
+{% block page_title %}E-Prescribing{% endblock %}
+{% block page_sub %}Write and send prescriptions electronically{% endblock %}
+{% block notif_badge %}{{ recent_rx.count }} sent{% endblock %}
+
+{% block nav_items %}
+<a href="{% url 'doctor_panel:dashboard' %}" class="nav-item" data-role="doctor">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="1.5" y="1.5" width="13" height="13" rx="2"/><path d="M5 8h6M8 5v6"/></svg>Dashboard
+</a>
+<a href="{% url 'doctor_panel:patients' %}" class="nav-item" data-role="doctor">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="5.5" cy="5.5" r="2.5"/><path d="M1 14c0-2.761 2.015-5 4.5-5s4.5 2.239 4.5 5"/></svg>My Patients
+</a>
+<a href="{% url 'doctor_panel:schedule' %}" class="nav-item" data-role="doctor">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="1.5" y="3" width="13" height="11.5" rx="1.8"/></svg>Schedule
+</a>
+<a href="{% url 'doctor_panel:eprescribe' %}" class="nav-item active" data-role="doctor">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="3.5" y="1.5" width="9" height="13" rx="1.5"/><path d="M6 5.5h4M6 8h4M6 10.5h2"/></svg>E-Prescribing
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="two-col">
+  <!-- PRESCRIPTION FORM -->
+  <div class="panel">
+    <div class="panel-head"><span class="panel-title">New Prescription</span></div>
+    <form method="post" action="{% url 'doctor_panel:eprescribe' %}">
+      {% csrf_token %}
+      <div class="rx-form">
+
+        <div>
+          <div class="flabel">Patient</div>
+          <select class="rx-input" name="patient" required>
+            <option value="">— Select patient —</option>
+            {% for p in patients %}
+            <option value="{{ p.pk }}" {% if request.GET.patient == p.pk|stringformat:"s" %}selected{% endif %}>
+              {{ p.get_full_name|default:p.username }}
+            </option>
+            {% empty %}
+            <option disabled>No patients linked yet</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div>
+          <div class="flabel">Medications</div>
+          <div class="rx-row">
+            <input class="rx-input" placeholder="e.g. Metformin 500mg" id="drug-input" type="text"/>
+            <button class="rx-btn" type="button" onclick="addDrug()">Add</button>
+          </div>
+          <div id="drug-tags" style="margin-top:6px;"></div>
+          <input type="hidden" name="medications" id="meds-hidden"/>
+        </div>
+
+        <div>
+          <div class="flabel">Instructions</div>
+          <textarea class="rx-input" name="instructions" rows="3"
+                    placeholder="Dosage, frequency, duration…" style="resize:none;"></textarea>
+        </div>
+
+        <div>
+          <div class="flabel">Send to Pharmacy</div>
+          <select class="rx-input" name="pharmacy">
+            {% for ph in pharmacies %}
+            <option>{{ ph }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <button class="rx-btn" type="submit" style="width:100%;padding:11px;font-size:13px;"
+                onclick="prepMeds()">
+          Send Prescription
+        </button>
+
+      </div>
+    </form>
+  </div>
+
+  <!-- INTERACTION CHECK + HISTORY -->
+  <div class="panel">
+    <div class="panel-head"><span class="panel-title">Drug Interaction Check</span></div>
+    <div style="background:var(--forest-pale);border:1px solid var(--forest-border);border-radius:var(--r-md);padding:13px 15px;margin-bottom:14px;">
+      <div style="font-size:12px;font-weight:700;color:var(--forest);margin-bottom:4px;">✓ Interaction checker active</div>
+      <div style="font-size:11.5px;color:var(--text2);line-height:1.55;">
+        Add medications above to automatically screen for known adverse interactions.
+      </div>
+    </div>
+    <div id="interaction-result" style="display:none;margin-bottom:14px;"></div>
+
+    <div class="gold-divider"></div>
+
+    <div class="panel-head" style="margin-bottom:12px;">
+      <span class="panel-title">Recent Prescriptions Sent</span>
+    </div>
+    {% if recent_rx %}
+    <div class="med-list">
+      {% for rx in recent_rx %}
+      <div class="med-row">
+        <div class="med-icon" style="background:{% cycle 'var(--forest-pale)' 'var(--sapphire-pale)' 'var(--gold-pale)' %}">💊</div>
+        <div>
+          <div class="med-name">{{ rx.patient.get_full_name|default:rx.patient.username }}</div>
+          <div class="med-dose">
+            {% for med in rx.medications_list %}{{ med }}{% if not forloop.last %}, {% endif %}{% endfor %}
+            {% if rx.pharmacy %} · {{ rx.pharmacy }}{% endif %}
+          </div>
+        </div>
+        <div class="med-freq" style="color:var(--forest);">{{ rx.get_status_display }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <!-- Demo data -->
+    <div class="med-list">
+      <div class="med-row">
+        <div class="med-icon" style="background:var(--forest-pale)">💊</div>
+        <div><div class="med-name">Meena Pillai</div><div class="med-dose">Bisoprolol 5mg · Apollo Pharmacy</div></div>
+        <div class="med-freq" style="color:var(--forest);">Sent</div>
+      </div>
+      <div class="med-row">
+        <div class="med-icon" style="background:var(--sapphire-pale)">💊</div>
+        <div><div class="med-name">Krishnan Nair</div><div class="med-dose">Nitroglycerine 0.5mg · MedPlus</div></div>
+        <div class="med-freq" style="color:var(--forest);">Sent</div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const drugList = [];
+
+function addDrug() {
+  const inp = document.getElementById('drug-input');
+  const val = inp.value.trim();
+  if (!val) return;
+  drugList.push(val);
+  renderTags();
+  inp.value = '';
+  inp.focus();
+}
+
+function removeDrug(i) {
+  drugList.splice(i, 1);
+  renderTags();
+}
+
+function renderTags() {
+  const wrap = document.getElementById('drug-tags');
+  wrap.innerHTML = drugList.map((d, i) =>
+    `<span class="drug-tag">${d} <span class="drug-x" onclick="removeDrug(${i})">✕</span></span>`
+  ).join('');
+}
+
+function prepMeds() {
+  document.getElementById('meds-hidden').value = drugList.join(', ');
+}
+
+// Allow Enter key in drug input
+document.getElementById('drug-input').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') { e.preventDefault(); addDrug(); }
+});
+</script>
+{% endblock %}

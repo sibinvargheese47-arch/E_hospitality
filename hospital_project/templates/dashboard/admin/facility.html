@@ -1,0 +1,51 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block title %}Facility Management — E-Hospitality{% endblock %}
+{% block page_title %}Facility Management{% endblock %}
+{% block page_sub %}Departments, rooms and resources{% endblock %}
+{% block notif_badge %}{{ facility_data|length }} departments{% endblock %}
+
+{% block nav_items %}
+<a href="{% url 'admin_panel:dashboard' %}" class="nav-item" data-role="admin">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="1.5" y="1.5" width="13" height="13" rx="2"/><path d="M5 8h6M8 5v6"/></svg>Overview
+</a>
+<a href="{% url 'admin_panel:user_management' %}" class="nav-item" data-role="admin">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="5.5" cy="5.5" r="2.5"/><path d="M1 14c0-2.761 2.015-5 4.5-5s4.5 2.239 4.5 5"/><circle cx="12" cy="5.5" r="2"/><path d="M10.5 14c0-1.657.895-3.1 2.5-3.8"/></svg>User Management
+</a>
+<a href="{% url 'admin_panel:facility' %}" class="nav-item active" data-role="admin">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="2.5" y="5.5" width="11" height="9" rx="1"/><path d="M1 5.5l7-4 7 4"/><path d="M6.5 14.5V10h3v4.5"/></svg>Facility Management
+</a>
+<a href="{% url 'admin_panel:appointments' %}" class="nav-item" data-role="admin">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="1.5" y="3" width="13" height="11.5" rx="1.8"/><path d="M5.5 1.5v3M10.5 1.5v3M1.5 7h13"/></svg>Appointment Mgmt
+</a>
+<a href="{% url 'admin_panel:billing' %}" class="nav-item" data-role="admin">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="1.5" y="4" width="13" height="9" rx="1.8"/><path d="M1.5 7.5h13"/></svg>Billing
+</a>
+{% endblock %}
+
+{% block content %}
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;">
+  {% for dept in facility_data %}
+  <div class="panel">
+    <div class="panel-head">
+      <span class="panel-title" style="font-family:'Playfair Display',serif;font-size:15px;">{{ dept.dept }}</span>
+      <span class="status-pill {{ dept.status_class }}">{{ dept.status }}</span>
+    </div>
+    <div class="gold-divider"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-top:4px;">
+      <div class="vital-card">
+        <div class="vital-label">Rooms</div>
+        <div class="vital-val" style="font-size:20px;">{{ dept.rooms }}</div>
+      </div>
+      <div class="vital-card">
+        <div class="vital-label">Beds</div>
+        <div class="vital-val" style="font-size:20px;">{{ dept.beds }}</div>
+      </div>
+      <div class="vital-card">
+        <div class="vital-label">Doctors</div>
+        <div class="vital-val" style="font-size:20px;">{{ dept.doctors }}</div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

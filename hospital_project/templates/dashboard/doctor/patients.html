@@ -1,0 +1,119 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block title %}Patient Management — E-Hospitality{% endblock %}
+{% block page_title %}Patient Management{% endblock %}
+{% block page_sub %}Records, histories and treatment plans{% endblock %}
+{% block notif_badge %}5 new{% endblock %}
+
+{% block nav_items %}
+<a href="{% url 'doctor_panel:dashboard' %}" class="nav-item" data-role="doctor">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="1.5" y="1.5" width="13" height="13" rx="2"/><path d="M5 8h6M8 5v6"/></svg>Overview
+</a>
+<a href="{% url 'doctor_panel:patients' %}" class="nav-item active" data-role="doctor">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="5.5" cy="5.5" r="2.5"/><path d="M1 14c0-2.761 2.015-5 4.5-5s4.5 2.239 4.5 5"/><circle cx="12" cy="5.5" r="2"/><path d="M10.5 14c0-1.657.895-3.1 2.5-3.8"/></svg>Patient Management
+</a>
+<a href="{% url 'doctor_panel:schedule' %}" class="nav-item" data-role="doctor">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="1.5" y="3" width="13" height="11.5" rx="1.8"/><path d="M5.5 1.5v3M10.5 1.5v3M1.5 7h13"/></svg>My Schedule
+</a>
+<a href="{% url 'doctor_panel:eprescribe' %}" class="nav-item" data-role="doctor">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="3.5" y="1.5" width="9" height="13" rx="1.5"/><path d="M6 5.5h4M6 8h4M6 10.5h2"/></svg>E-Prescribing
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-head">
+    <span class="panel-title">My Patients</span>
+    <span class="panel-action">{% if patients %}{{ patients.count }} under care{% else %}6 under care{% endif %}</span>
+  </div>
+
+  {% if patients %}
+  <table class="user-table">
+    <thead>
+      <tr>
+        <th>PATIENT</th><th>AGE</th><th>CONDITION</th><th>LAST VISIT</th><th>NEXT VISIT</th><th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for patient in patients %}
+      <tr>
+        <td><strong style="font-weight:600;">{{ patient.get_full_name|default:patient.username }}</strong></td>
+        <td style="color:var(--text2);">—</td>
+        <td style="color:var(--text2);">—</td>
+        <td style="color:var(--text2);">—</td>
+        <td style="color:var(--text2);">—</td>
+        <td>
+          <a href="{% url 'doctor_panel:eprescribe' %}?patient={{ patient.pk }}"
+             style="color:var(--gold);font-size:11px;font-weight:700;text-decoration:none;">View</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% else %}
+  <!-- Demo data — matches screenshot exactly -->
+  <table class="user-table">
+    <thead>
+      <tr>
+        <th style="text-transform:uppercase;font-size:10.5px;letter-spacing:.05em;color:var(--text3);font-weight:600;padding:11px 14px 10px;">Patient</th>
+        <th style="text-transform:uppercase;font-size:10.5px;letter-spacing:.05em;color:var(--text3);font-weight:600;padding:11px 14px 10px;">Age</th>
+        <th style="text-transform:uppercase;font-size:10.5px;letter-spacing:.05em;color:var(--text3);font-weight:600;padding:11px 14px 10px;">Condition</th>
+        <th style="text-transform:uppercase;font-size:10.5px;letter-spacing:.05em;color:var(--text3);font-weight:600;padding:11px 14px 10px;">Last Visit</th>
+        <th style="text-transform:uppercase;font-size:10.5px;letter-spacing:.05em;color:var(--text3);font-weight:600;padding:11px 14px 10px;">Next Visit</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td style="padding:13px 14px;font-size:13px;"><strong style="font-weight:600;">Arjun Kumar</strong></td>
+        <td style="padding:13px 14px;font-size:13px;color:var(--text2);">44</td>
+        <td style="padding:13px 14px;font-size:13px;color:var(--text2);">Type 2 Diabetes, HTN</td>
+        <td style="padding:13px 14px;font-size:13px;color:var(--text2);">Feb 28</td>
+        <td style="padding:13px 14px;font-size:13px;color:var(--text2);">Apr 14</td>
+        <td style="padding:13px 14px;"><span style="color:var(--gold);font-size:12px;font-weight:700;cursor:pointer;">View</span></td>
+      </tr>
+      <tr>
+        <td style="padding:13px 14px;font-size:13px;"><strong style="font-weight:600;">Meena Pillai</strong></td>
+        <td style="padding:13px 14px;font-size:13px;color:var(--text2);">58</td>
+        <td style="padding:13px 14px;font-size:13px;color:var(--text2);">Heart failure</td>
+        <td style="padding:13px 14px;font-size:13px;color:var(--text2);">Apr 9</td>
+        <td style="padding:13px 14px;font-size:13px;color:var(--text2);">May 7</td>
+        <td style="padding:13px 14px;"><span style="color:var(--gold);font-size:12px;font-weight:700;cursor:pointer;">View</span></td>
+      </tr>
+      <tr>
+        <td style="padding:13px 14px;font-size:13px;"><strong style="font-weight:600;">Krishnan Nair</strong></td>
+        <td style="padding:13px 14px;font-size:13px;color:var(--text2);">67</td>
+        <td style="padding:13px 14px;font-size:13px;color:var(--text2);">Angina, CAD</td>
+        <td style="padding:13px 14px;font-size:13px;color:var(--text2);">Mar 20</td>
+        <td style="padding:13px 14px;font-size:13px;color:var(--text2);">Apr 9</td>
+        <td style="padding:13px 14px;"><span style="color:var(--gold);font-size:12px;font-weight:700;cursor:pointer;">View</span></td>
+      </tr>
+      <tr>
+        <td style="padding:13px 14px;font-size:13px;"><strong style="font-weight:600;">Latha Suresh</strong></td>
+        <td style="padding:13px 14px;font-size:13px;color:var(--text2);">39</td>
+        <td style="padding:13px 14px;font-size:13px;color:var(--text2);">Arrhythmia</td>
+        <td style="padding:13px 14px;font-size:13px;color:var(--text2);">Mar 5</td>
+        <td style="padding:13px 14px;font-size:13px;color:var(--text2);">May 2</td>
+        <td style="padding:13px 14px;"><span style="color:var(--gold);font-size:12px;font-weight:700;cursor:pointer;">View</span></td>
+      </tr>
+      <tr>
+        <td style="padding:13px 14px;font-size:13px;"><strong style="font-weight:600;">Rajesh Menon</strong></td>
+        <td style="padding:13px 14px;font-size:13px;color:var(--text2);">52</td>
+        <td style="padding:13px 14px;font-size:13px;color:var(--text2);">Hypertension, CKD Stage 2</td>
+        <td style="padding:13px 14px;font-size:13px;color:var(--text2);">Apr 1</td>
+        <td style="padding:13px 14px;font-size:13px;color:var(--text2);">May 15</td>
+        <td style="padding:13px 14px;"><span style="color:var(--gold);font-size:12px;font-weight:700;cursor:pointer;">View</span></td>
+      </tr>
+      <tr>
+        <td style="padding:13px 14px;font-size:13px;"><strong style="font-weight:600;">Suma Varghese</strong></td>
+        <td style="padding:13px 14px;font-size:13px;color:var(--text2);">61</td>
+        <td style="padding:13px 14px;font-size:13px;color:var(--text2);">Post-MI, Hyperlipidemia</td>
+        <td style="padding:13px 14px;font-size:13px;color:var(--text2);">Mar 28</td>
+        <td style="padding:13px 14px;font-size:13px;color:var(--text2);">Apr 28</td>
+        <td style="padding:13px 14px;"><span style="color:var(--gold);font-size:12px;font-weight:700;cursor:pointer;">View</span></td>
+      </tr>
+    </tbody>
+  </table>
+  {% endif %}
+</div>
+{% endblock %}

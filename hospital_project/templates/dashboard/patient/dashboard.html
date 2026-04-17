@@ -1,0 +1,139 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load static %}
+
+{% block title %}Patient Overview — E-Hospitality{% endblock %}
+{% block page_title %}Patient Overview{% endblock %}
+{% block page_sub %}Welcome back, {{ request.user.first_name|default:request.user.username }}{% endblock %}
+{% block notif_badge %}{% if next_appt %}1 upcoming{% else %}0 alerts{% endif %}{% endblock %}
+
+{% block nav_items %}
+<a href="{% url 'patient:dashboard' %}" class="nav-item active" data-role="patient">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="1.5" y="1.5" width="13" height="13" rx="2"/><path d="M5 8h6M8 5v6"/></svg>Dashboard
+</a>
+<a href="{% url 'patient:appointments' %}" class="nav-item" data-role="patient">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="1.5" y="3" width="13" height="11.5" rx="1.8"/><path d="M5.5 1.5v3M10.5 1.5v3M1.5 7h13"/></svg>Appointments
+</a>
+<a href="{% url 'patient:medical_history' %}" class="nav-item" data-role="patient">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M8 13.5S1.5 9.5 1.5 5.5a3 3 0 015.5-1.65A3 3 0 0114.5 5.5c0 4-6.5 8-6.5 8z"/></svg>Medical History
+</a>
+<a href="{% url 'patient:prescriptions' %}" class="nav-item" data-role="patient">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="3.5" y="1.5" width="9" height="13" rx="1.5"/><path d="M6 5.5h4M6 8h4M6 10.5h2"/></svg>Prescriptions
+</a>
+<a href="{% url 'patient:billing' %}" class="nav-item" data-role="patient">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="1.5" y="4" width="13" height="9" rx="1.8"/><path d="M1.5 7.5h13"/></svg>Billing
+</a>
+{% endblock %}
+
+{% block content %}
+<!-- STAT CARDS -->
+<div class="stat-row">
+  <div class="stat-card">
+    <div class="stat-label">Next Appointment</div>
+    <div class="stat-val" style="font-size:15px;">
+      {% if next_appt %}{{ next_appt.appointment_date|date:"M d, g:i A" }}{% else %}None scheduled{% endif %}
+    </div>
+    <div class="stat-delta up" style="margin-top:5px;">
+      {% if next_appt %}{{ next_appt.department }}{% endif %}
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Active Prescriptions</div>
+    <div class="stat-val">{{ active_prescriptions }}</div>
+    <div class="stat-delta up">All active</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Outstanding Bill</div>
+    <div class="stat-val">₹{{ total_outstanding|floatformat:0 }}</div>
+    <div class="stat-delta down">{% if total_outstanding > 0 %}Due soon{% else %}All clear{% endif %}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Visits This Year</div>
+    <div class="stat-val">{{ visits_this_year }}</div>
+    <div class="stat-delta up">2026</div>
+  </div>
+</div>
+
+<div class="two-col">
+  <!-- UPCOMING APPOINTMENTS -->
+  <div class="panel">
+    <div class="panel-head">
+      <span class="panel-title">Upcoming Appointments</span>
+      <a href="{% url 'patient:appointments' %}" class="panel-action">View all →</a>
+    </div>
+    {% if recent_appts %}
+    <div class="appt-list">
+      {% for appt in recent_appts %}
+      <div class="appt-row">
+        <div class="appt-time">{{ appt.appointment_date|date:"g:i A" }}</div>
+        <div class="appt-dot" style="background:{% if appt.status == 'confirmed' %}var(--forest){% elif appt.status == 'pending' %}var(--warn){% else %}var(--burgundy){% endif %}"></div>
+        <div class="appt-info">
+          <div class="appt-name">Dr. {{ appt.doctor.get_full_name|default:appt.doctor.username }}</div>
+          <div class="appt-dept">{{ appt.department }}{% if appt.location %} · {{ appt.location }}{% endif %}</div>
+        </div>
+        <span class="status-pill {{ appt.status_class }}">{{ appt.get_status_display }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div style="text-align:center;padding:28px 0;color:var(--text3);font-size:13px;">
+      No appointments on record.<br>
+      <a href="{% url 'patient:appointments' %}" style="color:var(--gold);font-weight:600;">Book one →</a>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- ACTIVE PRESCRIPTIONS -->
+  <div class="panel">
+    <div class="panel-head">
+      <span class="panel-title">Active Prescriptions</span>
+      <a href="{% url 'patient:prescriptions' %}" class="panel-action">View all →</a>
+    </div>
+    {% if prescriptions %}
+    <div class="med-list">
+      {% for rx in prescriptions %}
+      <div class="med-row">
+        <div class="med-icon" style="background:var(--forest-pale)">💊</div>
+        <div>
+          <div class="med-name">Dr. {{ rx.doctor.get_full_name|default:rx.doctor.username }}</div>
+          <div class="med-dose">{{ rx.issued_date|date:"M d, Y" }} · {{ rx.pharmacy|default:"Pharmacy not specified" }}</div>
+        </div>
+        <div class="med-freq" style="color:var(--forest);">{{ rx.get_status_display }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div style="text-align:center;padding:28px 0;color:var(--text3);font-size:13px;">No prescriptions yet.</div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- VITALS PANEL (static demo) -->
+<div class="panel" style="margin-top:0;">
+  <div class="panel-head">
+    <span class="panel-title">Latest Vitals</span>
+    <span class="panel-action">Recorded Apr 9</span>
+  </div>
+  <div class="vital-grid">
+    <div class="vital-card">
+      <div class="vital-label">Blood Pressure</div>
+      <div class="vital-val vital-warn">132<span class="vital-unit">/ 84 mmHg</span></div>
+      <div class="vital-sub" style="color:var(--warn);">↑ Slightly elevated</div>
+    </div>
+    <div class="vital-card">
+      <div class="vital-label">Heart Rate</div>
+      <div class="vital-val vital-ok">74<span class="vital-unit">bpm</span></div>
+      <div class="vital-sub" style="color:var(--forest);">✓ Normal</div>
+    </div>
+    <div class="vital-card">
+      <div class="vital-label">Blood Glucose</div>
+      <div class="vital-val vital-warn">142<span class="vital-unit">mg/dL</span></div>
+      <div class="vital-sub" style="color:var(--warn);">Post-meal reading</div>
+    </div>
+    <div class="vital-card">
+      <div class="vital-label">SpO₂</div>
+      <div class="vital-val vital-ok">98<span class="vital-unit">%</span></div>
+      <div class="vital-sub" style="color:var(--forest);">✓ Excellent</div>
+    </div>
+  </div>
+</div>
+{% endblock %}

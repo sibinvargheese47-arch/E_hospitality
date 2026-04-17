@@ -1,0 +1,107 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block title %}Admin Dashboard — E-Hospitality{% endblock %}
+{% block page_title %}Admin Dashboard{% endblock %}
+{% block page_sub %}System overview — April 2026{% endblock %}
+{% block notif_badge %}{{ pending_appointments }} pending{% endblock %}
+
+{% block nav_items %}
+<a href="{% url 'admin_panel:dashboard' %}" class="nav-item active" data-role="admin">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="1.5" y="1.5" width="13" height="13" rx="2"/><path d="M5 8h6M8 5v6"/></svg>Overview
+</a>
+<a href="{% url 'admin_panel:user_management' %}" class="nav-item" data-role="admin">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="5.5" cy="5.5" r="2.5"/><path d="M1 14c0-2.761 2.015-5 4.5-5s4.5 2.239 4.5 5"/><circle cx="12" cy="5.5" r="2"/><path d="M10.5 14c0-1.657.895-3.1 2.5-3.8"/></svg>User Management
+</a>
+<a href="{% url 'admin_panel:facility' %}" class="nav-item" data-role="admin">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="2.5" y="5.5" width="11" height="9" rx="1"/><path d="M1 5.5l7-4 7 4"/><path d="M6.5 14.5V10h3v4.5"/></svg>Facility Management
+</a>
+<a href="{% url 'admin_panel:appointments' %}" class="nav-item" data-role="admin">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="1.5" y="3" width="13" height="11.5" rx="1.8"/><path d="M5.5 1.5v3M10.5 1.5v3M1.5 7h13"/></svg>Appointment Mgmt
+</a>
+<a href="{% url 'admin_panel:billing' %}" class="nav-item" data-role="admin">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="1.5" y="4" width="13" height="9" rx="1.8"/><path d="M1.5 7.5h13"/></svg>Billing
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="stat-row">
+  <div class="stat-card">
+    <div class="stat-label">Total Patients</div>
+    <div class="stat-val">{{ total_patients }}</div>
+    <div class="stat-delta up">+38 this month</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Active Doctors</div>
+    <div class="stat-val">{{ total_doctors }}</div>
+    <div class="stat-delta">3 on leave</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Today's Appointments</div>
+    <div class="stat-val">{{ today_appointments }}</div>
+    <div class="stat-delta">Across 8 depts</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Bed Occupancy</div>
+    <div class="stat-val">78<span style="font-size:14px;font-weight:400;color:var(--text3);">%</span></div>
+    <div class="stat-delta down">High load</div>
+  </div>
+</div>
+
+<div class="two-col">
+  <div class="panel">
+    <div class="panel-head"><span class="panel-title">Appointments by Department</span></div>
+    <div class="chart-bar-wrap">
+      {% for dept in dept_data %}
+      <div class="bar-row">
+        <div class="bar-label">{{ dept.label }}</div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width:{{ dept.pct }}%;background:{{ dept.color }};"></div>
+        </div>
+        <div class="bar-num">{{ dept.val }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <span class="panel-title">Recent User Activity</span>
+      <a href="{% url 'admin_panel:user_management' %}" class="panel-action">Manage →</a>
+    </div>
+    <table class="user-table">
+      <tr><th>User</th><th>Role</th><th>Last Login</th></tr>
+      {% if recent_appts %}
+      {% for appt in recent_appts %}
+      <tr>
+        <td>{{ appt.doctor.get_full_name|default:appt.doctor.username }}</td>
+        <td><span class="role-badge rb-doctor">Doctor</span></td>
+        <td style="color:var(--text2);">{{ appt.appointment_date|date:"d M, g:i A" }}</td>
+      </tr>
+      {% endfor %}
+      {% else %}
+      <tr><td>Dr. Deepa Sharma</td><td><span class="role-badge rb-doctor">Doctor</span></td><td>Today 8:42 AM</td></tr>
+      <tr><td>Arjun Kumar</td><td><span class="role-badge rb-patient">Patient</span></td><td>Today 9:10 AM</td></tr>
+      <tr><td>Rekha Iyer</td><td><span class="role-badge rb-patient">Patient</span></td><td>Yesterday</td></tr>
+      <tr><td>Dr. Rajan Nair</td><td><span class="role-badge rb-doctor">Doctor</span></td><td>Today 7:55 AM</td></tr>
+      {% endif %}
+    </table>
+  </div>
+</div>
+
+<div class="stat-row" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+  <div class="stat-card">
+    <div class="stat-label">Bed Occupancy</div>
+    <div class="stat-val">82<span style="font-size:14px;font-weight:400;color:var(--text3);">%</span></div>
+    <div class="stat-delta down">↑ 4% vs yesterday</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Revenue (Apr)</div>
+    <div class="stat-val" style="font-size:17px;">₹14.2L</div>
+    <div class="stat-delta up">↑ 8% vs Mar</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Avg. Wait Time</div>
+    <div class="stat-val" style="font-size:17px;">18<span style="font-size:12px;font-weight:400;color:var(--text3);">min</span></div>
+    <div class="stat-delta up">↓ 3min improved</div>
+  </div>
+</div>
+{% endblock %}

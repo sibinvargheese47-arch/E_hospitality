@@ -1,0 +1,149 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block title %}Appointments — E-Hospitality{% endblock %}
+{% block page_title %}My Appointments{% endblock %}
+{% block page_sub %}Schedule, reschedule or cancel visits{% endblock %}
+{% block notif_badge %}{% if appointments %}{{ appointments.count }} total{% else %}3 alerts{% endif %}{% endblock %}
+
+{% block nav_items %}
+<a href="{% url 'patient:dashboard' %}" class="nav-item" data-role="patient">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="1.5" y="1.5" width="13" height="13" rx="2"/><path d="M5 8h6M8 5v6"/></svg>Overview
+</a>
+<a href="{% url 'patient:appointments' %}" class="nav-item active" data-role="patient">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="1.5" y="3" width="13" height="11.5" rx="1.8"/><path d="M5.5 1.5v3M10.5 1.5v3M1.5 7h13"/></svg>My Appointments
+</a>
+<a href="{% url 'patient:medical_history' %}" class="nav-item" data-role="patient">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M8 13.5S1.5 9.5 1.5 5.5a3 3 0 015.5-1.65A3 3 0 0114.5 5.5c0 4-6.5 8-6.5 8z"/></svg>Medical History
+</a>
+<a href="{% url 'patient:prescriptions' %}" class="nav-item" data-role="patient">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="3.5" y="1.5" width="9" height="13" rx="1.5"/><path d="M6 5.5h4M6 8h4M6 10.5h2"/></svg>Prescriptions
+</a>
+<a href="{% url 'patient:billing' %}" class="nav-item" data-role="patient">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="1.5" y="4" width="13" height="9" rx="1.8"/><path d="M1.5 7.5h13"/></svg>Billing &amp; Payments
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-head">
+    <span class="panel-title">All Appointments</span>
+    <a href="#" class="panel-action" style="background:var(--forest);color:#fff;padding:6px 14px;border-radius:20px;font-size:11.5px;font-weight:600;text-decoration:none;">+ Book new</a>
+  </div>
+
+  {% if appointments %}
+  <div class="appt-list">
+    {% for appt in appointments %}
+    <div class="appt-row">
+      <div class="appt-time" style="width:62px;min-width:62px;font-size:10.5px;font-weight:600;color:var(--text2);line-height:1.5;">
+        {{ appt.appointment_date|date:"M d" }}<br>
+        <span style="font-weight:400;color:var(--text3);">{{ appt.appointment_date|date:"g:i A" }}</span>
+      </div>
+      <div class="appt-dot" style="background:{% if appt.status == 'confirmed' %}var(--forest){% elif appt.status == 'completed' %}var(--forest){% elif appt.status == 'pending' %}var(--warn,#e6a817){% else %}var(--burgundy,#8b2244){% endif %}"></div>
+      <div class="appt-info" style="flex:1;">
+        <div class="appt-name">Dr. {{ appt.doctor.get_full_name|default:appt.doctor.username }} — {{ appt.department }}</div>
+        <div class="appt-dept">{{ appt.appointment_date|date:"g:i A" }}{% if appt.location %} · {{ appt.location }}{% endif %}</div>
+        {% if appt.notes %}<div class="appt-dept" style="margin-top:2px;font-style:italic;color:var(--text3);">{{ appt.notes }}</div>{% endif %}
+      </div>
+      <span class="status-pill {{ appt.status_class }}">{{ appt.get_status_display }}</span>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% else %}
+  <!-- Demo data — shown when no DB records exist -->
+  <div class="appt-list">
+
+    <div class="appt-row">
+      <div class="appt-time" style="width:62px;min-width:62px;font-size:10.5px;font-weight:600;color:var(--text2);line-height:1.5;">
+        Apr 14<br><span style="font-weight:400;color:var(--text3);">10:30 AM</span>
+      </div>
+      <div class="appt-dot" style="background:var(--forest)"></div>
+      <div class="appt-info" style="flex:1;">
+        <div class="appt-name">Dr. Deepa Sharma — Cardiology</div>
+        <div class="appt-dept">10:30 AM · Block A</div>
+        <div class="appt-dept" style="margin-top:2px;font-style:italic;color:var(--text3);">Routine ECG follow-up and BP monitoring</div>
+      </div>
+      <span class="status-pill s-confirmed">Confirmed</span>
+    </div>
+
+    <div class="appt-row">
+      <div class="appt-time" style="width:62px;min-width:62px;font-size:10.5px;font-weight:600;color:var(--text2);line-height:1.5;">
+        Apr 21<br><span style="font-weight:400;color:var(--text3);">2:00 PM</span>
+      </div>
+      <div class="appt-dot" style="background:var(--warn,#e6a817)"></div>
+      <div class="appt-info" style="flex:1;">
+        <div class="appt-name">Dr. Rajan Nair — Radiology</div>
+        <div class="appt-dept">2:00 PM · Imaging Centre</div>
+        <div class="appt-dept" style="margin-top:2px;font-style:italic;color:var(--text3);">Abdominal ultrasound — fasting required 4 hrs prior</div>
+      </div>
+      <span class="status-pill s-pending">Pending</span>
+    </div>
+
+    <div class="appt-row">
+      <div class="appt-time" style="width:62px;min-width:62px;font-size:10.5px;font-weight:600;color:var(--text2);line-height:1.5;">
+        May 3<br><span style="font-weight:400;color:var(--text3);">11:00 AM</span>
+      </div>
+      <div class="appt-dot" style="background:var(--forest)"></div>
+      <div class="appt-info" style="flex:1;">
+        <div class="appt-name">Dr. Anita Pillai — Endocrinology</div>
+        <div class="appt-dept">11:00 AM · Outpatient Clinic, Block B</div>
+        <div class="appt-dept" style="margin-top:2px;font-style:italic;color:var(--text3);">Thyroid function test review and medication adjustment</div>
+      </div>
+      <span class="status-pill s-confirmed">Confirmed</span>
+    </div>
+
+    <div class="appt-row">
+      <div class="appt-time" style="width:62px;min-width:62px;font-size:10.5px;font-weight:600;color:var(--text2);line-height:1.5;">
+        May 12<br><span style="font-weight:400;color:var(--text3);">9:30 AM</span>
+      </div>
+      <div class="appt-dot" style="background:var(--warn,#e6a817)"></div>
+      <div class="appt-info" style="flex:1;">
+        <div class="appt-name">Dr. Suresh Kumar — Nephrology</div>
+        <div class="appt-dept">9:30 AM · OPD Wing, Block C</div>
+        <div class="appt-dept" style="margin-top:2px;font-style:italic;color:var(--text3);">Kidney function panel and creatinine level check</div>
+      </div>
+      <span class="status-pill s-pending">Pending</span>
+    </div>
+
+    <div class="appt-row">
+      <div class="appt-time" style="width:62px;min-width:62px;font-size:10.5px;font-weight:600;color:var(--text2);line-height:1.5;">
+        Mar 10<br><span style="font-weight:400;color:var(--text3);">11:00 AM</span>
+      </div>
+      <div class="appt-dot" style="background:var(--burgundy,#8b2244)"></div>
+      <div class="appt-info" style="flex:1;">
+        <div class="appt-name">Dr. Anita Pillai — Endocrinology</div>
+        <div class="appt-dept">11:00 AM · Outpatient Clinic</div>
+        <div class="appt-dept" style="margin-top:2px;font-style:italic;color:var(--text3);">Initial consultation — cancelled by patient</div>
+      </div>
+      <span class="status-pill s-cancelled">Cancelled</span>
+    </div>
+
+    <div class="appt-row">
+      <div class="appt-time" style="width:62px;min-width:62px;font-size:10.5px;font-weight:600;color:var(--text2);line-height:1.5;">
+        Feb 28<br><span style="font-weight:400;color:var(--text3);">9:00 AM</span>
+      </div>
+      <div class="appt-dot" style="background:var(--forest)"></div>
+      <div class="appt-info" style="flex:1;">
+        <div class="appt-name">Dr. Deepa Sharma — Cardiology</div>
+        <div class="appt-dept">9:00 AM · Block A</div>
+        <div class="appt-dept" style="margin-top:2px;font-style:italic;color:var(--text3);">Post-discharge cardiac review — all vitals stable</div>
+      </div>
+      <span class="status-pill s-confirmed">Completed</span>
+    </div>
+
+    <div class="appt-row">
+      <div class="appt-time" style="width:62px;min-width:62px;font-size:10.5px;font-weight:600;color:var(--text2);line-height:1.5;">
+        Jan 15<br><span style="font-weight:400;color:var(--text3);">3:30 PM</span>
+      </div>
+      <div class="appt-dot" style="background:var(--forest)"></div>
+      <div class="appt-info" style="flex:1;">
+        <div class="appt-name">Dr. Rajan Nair — Radiology</div>
+        <div class="appt-dept">3:30 PM · Imaging Centre</div>
+        <div class="appt-dept" style="margin-top:2px;font-style:italic;color:var(--text3);">Chest X-ray and lung function screening</div>
+      </div>
+      <span class="status-pill s-confirmed">Completed</span>
+    </div>
+
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,108 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block title %}Medical History — E-Hospitality{% endblock %}
+{% block page_title %}Medical History{% endblock %}
+{% block page_sub %}Your complete health record timeline{% endblock %}
+{% block notif_badge %}{{ records.count }} records{% endblock %}
+
+{% block nav_items %}
+<a href="{% url 'patient:dashboard' %}" class="nav-item" data-role="patient">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="1.5" y="1.5" width="13" height="13" rx="2"/><path d="M5 8h6M8 5v6"/></svg>Dashboard
+</a>
+<a href="{% url 'patient:appointments' %}" class="nav-item" data-role="patient">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="1.5" y="3" width="13" height="11.5" rx="1.8"/><path d="M5.5 1.5v3M10.5 1.5v3M1.5 7h13"/></svg>Appointments
+</a>
+<a href="{% url 'patient:medical_history' %}" class="nav-item active" data-role="patient">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M8 13.5S1.5 9.5 1.5 5.5a3 3 0 015.5-1.65A3 3 0 0114.5 5.5c0 4-6.5 8-6.5 8z"/></svg>Medical History
+</a>
+<a href="{% url 'patient:prescriptions' %}" class="nav-item" data-role="patient">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="3.5" y="1.5" width="9" height="13" rx="1.5"/><path d="M6 5.5h4M6 8h4M6 10.5h2"/></svg>Prescriptions
+</a>
+<a href="{% url 'patient:billing' %}" class="nav-item" data-role="patient">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="1.5" y="4" width="13" height="9" rx="1.8"/><path d="M1.5 7.5h13"/></svg>Billing
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="two-col">
+  <div class="panel">
+    <div class="panel-head"><span class="panel-title">Health Timeline</span></div>
+    {% if records %}
+    <div class="timeline">
+      {% for record in records %}
+      <div class="tl-item">
+        <div class="tl-left">
+          <div class="tl-dot"></div>
+          {% if not forloop.last %}<div class="tl-line"></div>{% endif %}
+        </div>
+        <div>
+          <div class="tl-title">{{ record.title }}</div>
+          <div class="tl-date">{{ record.record_date|date:"d M Y" }}</div>
+          <div class="tl-desc">{{ record.description }}</div>
+          {% if record.doctor %}
+          <div class="tl-desc" style="color:var(--gold);margin-top:4px;">
+            Dr. {{ record.doctor.get_full_name|default:record.doctor.username }}
+          </div>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <!-- Demo static timeline if no records in DB -->
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-left"><div class="tl-dot"></div><div class="tl-line"></div></div>
+        <div>
+          <div class="tl-title">Cardiology Consultation</div>
+          <div class="tl-date">9 Apr 2026</div>
+          <div class="tl-desc">Echo and stress test — mild hypertension noted.</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-left"><div class="tl-dot"></div><div class="tl-line"></div></div>
+        <div>
+          <div class="tl-title">Diabetes Review</div>
+          <div class="tl-date">28 Feb 2026</div>
+          <div class="tl-desc">HbA1c: 7.4%. Metformin dosage maintained.</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-left"><div class="tl-dot"></div></div>
+        <div>
+          <div class="tl-title">Annual Health Check</div>
+          <div class="tl-date">10 Jan 2026</div>
+          <div class="tl-desc">Full panel blood work. Lipid profile slightly elevated.</div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><span class="panel-title">Current Conditions</span></div>
+    <div class="med-list">
+      <div class="med-row">
+        <div class="med-icon" style="background:var(--gold-pale)">🩺</div>
+        <div><div class="med-name">Type 2 Diabetes Mellitus</div><div class="med-dose">Managed · since 2021</div></div>
+        <div class="med-freq" style="color:var(--warn);">Active</div>
+      </div>
+      <div class="med-row">
+        <div class="med-icon" style="background:var(--burgundy-pale)">🫀</div>
+        <div><div class="med-name">Hypertension (Stage 1)</div><div class="med-dose">Managed · since 2023</div></div>
+        <div class="med-freq" style="color:var(--warn);">Active</div>
+      </div>
+      <div class="med-row">
+        <div class="med-icon" style="background:var(--forest-pale)">💊</div>
+        <div><div class="med-name">Hyperlipidaemia</div><div class="med-dose">Diet-controlled · since 2024</div></div>
+        <div class="med-freq" style="color:var(--forest);">Stable</div>
+      </div>
+    </div>
+    <div class="gold-divider" style="margin-top:16px;"></div>
+    <div class="panel-head" style="margin-top:12px;"><span class="panel-title">Allergies</span></div>
+    <div style="font-size:12.5px;color:var(--text2);line-height:1.8;padding:4px 0;">
+      🚫 Penicillin — Severe (anaphylaxis)<br>
+      ⚠️ Sulfonamides — Moderate (rash)
+    </div>
+  </div>
+</div>
+{% endblock %}

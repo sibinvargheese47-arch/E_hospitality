@@ -1,0 +1,79 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block title %}Prescriptions — E-Hospitality{% endblock %}
+{% block page_title %}My Prescriptions{% endblock %}
+{% block page_sub %}Active medications and prescription history{% endblock %}
+{% block notif_badge %}{{ prescriptions.count }} total{% endblock %}
+
+{% block nav_items %}
+<a href="{% url 'patient:dashboard' %}" class="nav-item" data-role="patient">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="1.5" y="1.5" width="13" height="13" rx="2"/><path d="M5 8h6M8 5v6"/></svg>Dashboard
+</a>
+<a href="{% url 'patient:appointments' %}" class="nav-item" data-role="patient">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="1.5" y="3" width="13" height="11.5" rx="1.8"/><path d="M5.5 1.5v3M10.5 1.5v3M1.5 7h13"/></svg>Appointments
+</a>
+<a href="{% url 'patient:medical_history' %}" class="nav-item" data-role="patient">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M8 13.5S1.5 9.5 1.5 5.5a3 3 0 015.5-1.65A3 3 0 0114.5 5.5c0 4-6.5 8-6.5 8z"/></svg>Medical History
+</a>
+<a href="{% url 'patient:prescriptions' %}" class="nav-item active" data-role="patient">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="3.5" y="1.5" width="9" height="13" rx="1.5"/><path d="M6 5.5h4M6 8h4M6 10.5h2"/></svg>Prescriptions
+</a>
+<a href="{% url 'patient:billing' %}" class="nav-item" data-role="patient">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="1.5" y="4" width="13" height="9" rx="1.8"/><path d="M1.5 7.5h13"/></svg>Billing
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-head">
+    <span class="panel-title">All Prescriptions</span>
+    <span class="panel-action">{{ prescriptions.count }} records</span>
+  </div>
+  {% if prescriptions %}
+  <div class="med-list">
+    {% for rx in prescriptions %}
+    <div class="med-row" style="flex-wrap:wrap;gap:10px;">
+      <div class="med-icon" style="background:{% cycle 'var(--forest-pale)' 'var(--sapphire-pale)' 'var(--gold-pale)' %}">💊</div>
+      <div style="flex:1;min-width:160px;">
+        <div class="med-name">Dr. {{ rx.doctor.get_full_name|default:rx.doctor.username }}</div>
+        <div class="med-dose">
+          {% for med in rx.medications_list %}{{ med }}{% if not forloop.last %}, {% endif %}{% endfor %}
+        </div>
+        {% if rx.instructions %}<div class="med-dose">{{ rx.instructions }}</div>{% endif %}
+        <div class="med-dose" style="margin-top:3px;">{{ rx.pharmacy|default:"No pharmacy specified" }}</div>
+      </div>
+      <div style="text-align:right;">
+        <div class="med-freq" style="color:{% if rx.status == 'sent' %}var(--forest){% elif rx.status == 'dispensed' %}var(--sapphire){% else %}var(--danger){% endif %};">
+          {{ rx.get_status_display }}
+        </div>
+        <div style="font-size:10.5px;color:var(--text3);margin-top:3px;">{{ rx.issued_date|date:"d M Y" }}</div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <!-- Demo data -->
+  <div class="med-list">
+    <div class="med-row">
+      <div class="med-icon" style="background:var(--forest-pale)">💊</div>
+      <div style="flex:1"><div class="med-name">Metformin 500mg</div><div class="med-dose">2× daily · with meals · Dr. Sharma</div></div>
+      <div class="med-freq" style="color:var(--forest);">Active</div>
+    </div>
+    <div class="med-row">
+      <div class="med-icon" style="background:var(--sapphire-pale)">💊</div>
+      <div style="flex:1"><div class="med-name">Amlodipine 5mg</div><div class="med-dose">1× daily · morning · Dr. Sharma</div></div>
+      <div class="med-freq" style="color:var(--forest);">Active</div>
+    </div>
+    <div class="med-row">
+      <div class="med-icon" style="background:var(--gold-pale)">💊</div>
+      <div style="flex:1"><div class="med-name">Rosuvastatin 10mg</div><div class="med-dose">1× daily · night · Dr. Sharma</div></div>
+      <div class="med-freq" style="color:var(--forest);">Active</div>
+    </div>
+    <div class="med-row">
+      <div class="med-icon" style="background:var(--burgundy-pale)">💊</div>
+      <div style="flex:1"><div class="med-name">Aspirin 75mg</div><div class="med-dose">1× daily · morning · Dr. Sharma</div></div>
+      <div class="med-freq" style="color:var(--forest);">Active</div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,643 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Sign In — E-Hospitality Premium Healthcare Suite</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="{% static 'css/main.css' %}"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;font-family:'Plus Jakarta Sans',sans-serif;-webkit-font-smoothing:antialiased;}
+
+@keyframes fadeUp   {from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes twinkle  {0%,100%{opacity:0}50%{opacity:1}}
+@keyframes waveFlow {0%{transform:translateX(-8px)}100%{transform:translateX(8px)}}
+@keyframes pulse-cross{0%,100%{box-shadow:0 0 0 0 rgba(184,137,42,0.5)}70%{box-shadow:0 0 0 12px rgba(184,137,42,0)}}
+@keyframes spin     {to{transform:rotate(360deg)}}
+@keyframes slideDown{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── SHELL ── */
+#login-screen{display:flex;min-height:100vh;background:#FAFAF7;}
+
+/* ══ LEFT PANEL ══ */
+.lp{
+  width:44%;flex-shrink:0;position:relative;overflow:hidden;
+  display:flex;flex-direction:column;justify-content:space-between;
+  padding:2.6rem 2.6rem 2rem;
+  background:radial-gradient(ellipse 140% 110% at 65% 25%, #8B2A1A 0%, #5A1020 35%, #390A18 65%, #1E0008 100%);
+}
+.lp::before{
+  content:'';position:absolute;inset:0;
+  background-image:linear-gradient(rgba(255,255,255,0.022) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(255,255,255,0.022) 1px,transparent 1px);
+  background-size:30px 30px;pointer-events:none;
+}
+.lp-stars{position:absolute;inset:0;pointer-events:none;overflow:hidden;}
+.lp-star{
+  position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;
+  animation:twinkle var(--dur,3s) var(--delay,0s) ease-in-out infinite;opacity:0;
+}
+.lp-star.lg{width:3px;height:3px;background:#FFD97A;box-shadow:0 0 4px 1px rgba(255,210,100,0.7);}
+
+.lp-wave{position:absolute;bottom:0;left:-10px;right:-10px;height:160px;pointer-events:none;animation:waveFlow 5s ease-in-out infinite alternate;}
+
+/* Top */
+.lp-top{position:relative;z-index:2;animation:fadeUp .65s ease both;}
+.lp-cross{
+  width:52px;height:52px;border-radius:13px;
+  background:linear-gradient(135deg,#B8892A,#D4A843);
+  display:flex;align-items:center;justify-content:center;
+  margin-bottom:1.6rem;
+  box-shadow:0 4px 18px rgba(184,137,42,0.4);
+  animation:pulse-cross 3s ease-in-out infinite;
+}
+.lp-cross svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;}
+.lp-brand{font-family:'Playfair Display',serif;font-size:36px;font-style:italic;color:#D4A843;line-height:1.05;margin-bottom:.45rem;letter-spacing:-0.4px;}
+.lp-sub{font-size:11px;color:rgba(255,255,255,0.42);letter-spacing:2px;text-transform:uppercase;font-weight:600;}
+
+/* Illustration */
+.lp-illus{position:relative;z-index:2;flex:1;display:flex;align-items:center;justify-content:center;margin:.8rem 0;}
+.hosp-svg{width:100%;max-width:320px;display:block;margin:0 auto;filter:drop-shadow(0 8px 28px rgba(0,0,0,0.55));}
+
+/* Mid */
+.lp-mid{position:relative;z-index:2;animation:fadeUp .7s .15s ease both;}
+.lp-quote{font-family:'Playfair Display',serif;font-size:16.5px;font-style:italic;color:rgba(255,255,255,0.80);line-height:1.65;margin-bottom:.9rem;}
+.lp-rule{height:1px;background:linear-gradient(90deg,#B8892A,rgba(184,137,42,0));margin-bottom:.9rem;}
+.lp-feats{display:flex;flex-direction:column;gap:.6rem;}
+.lp-feat{display:flex;align-items:center;gap:10px;font-size:12px;color:rgba(255,255,255,0.52);}
+.lp-feat-ico{
+  width:21px;height:21px;border-radius:5px;flex-shrink:0;
+  background:rgba(184,137,42,0.22);border:1px solid rgba(184,137,42,0.3);
+  display:flex;align-items:center;justify-content:center;
+}
+.lp-feat-ico svg{width:11px;height:11px;fill:none;stroke:#D4A843;stroke-width:1.8;stroke-linecap:round;}
+.lp-foot{position:relative;z-index:2;font-size:10.5px;color:rgba(255,255,255,0.22);margin-top:1rem;animation:fadeUp .7s .3s ease both;}
+
+/* ══ RIGHT PANEL ══ */
+.rp{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:2rem 1.5rem;
+  background:linear-gradient(140deg,#FAFAF7 0%,#F4EFE6 100%);
+  position:relative;overflow-y:auto;
+}
+.rp::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 320px 280px at 88% 8%,rgba(184,137,42,0.055),transparent),
+             radial-gradient(ellipse 240px 240px at 8% 92%,rgba(107,31,53,0.035),transparent);
+  pointer-events:none;
+}
+.rp-stars{position:absolute;inset:0;pointer-events:none;}
+.rp-star{position:absolute;border-radius:50%;background:rgba(184,137,42,0.45);animation:twinkle var(--dur,4s) var(--delay,0s) ease-in-out infinite;opacity:0;}
+
+.rp-wrap{width:100%;max-width:460px;position:relative;z-index:1;}
+
+/* Header */
+.rp-head{text-align:center;margin-bottom:1.8rem;animation:fadeUp .5s ease both;}
+.rp-head-sub{font-size:10.5px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:#9A9890;margin-bottom:.55rem;}
+.rp-head-title{font-family:'Playfair Display',serif;font-size:30px;color:#1C1C1A;letter-spacing:-0.4px;line-height:1.1;}
+
+/* Role tabs — pill style matching design */
+.role-tabs{
+  display:flex;background:#FFFFFF;border:1px solid rgba(0,0,0,0.10);
+  border-radius:50px;padding:4px;margin-bottom:1.5rem;gap:1px;
+  animation:fadeUp .5s .08s ease both;
+  box-shadow:0 1px 5px rgba(0,0,0,0.07),0 0 0 0.5px rgba(0,0,0,0.04);
+}
+.rtab{
+  flex:1;padding:8.5px 10px;border:none;border-radius:50px;
+  background:transparent;
+  font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:500;
+  color:#9A9890;cursor:pointer;transition:all .2s;
+  display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;
+}
+.rtab svg{width:13px;height:13px;flex-shrink:0;}
+.rtab:hover:not(.active){color:#5A5A54;background:rgba(0,0,0,0.025);}
+.rtab.active{font-weight:600;background:#fff;box-shadow:0 1px 8px rgba(0,0,0,0.13),0 0 0 1px rgba(0,0,0,0.07);}
+.rtab.patient.active{color:#1A4A35;}
+.rtab.admin.active  {color:#1A3A6B;}
+.rtab.doctor.active {color:#6B1F35;}
+.rtab-sep{width:1px;background:rgba(0,0,0,0.07);margin:6px 0;flex-shrink:0;}
+
+/* Login card */
+.login-card{
+  background:#FFFFFF;border:1px solid rgba(0,0,0,0.08);border-radius:18px;
+  overflow:hidden;box-shadow:0 4px 28px rgba(0,0,0,0.07),0 1px 6px rgba(0,0,0,0.04);
+  animation:fadeUp .5s .14s ease both;
+}
+.lcard-top{position:relative;padding:1.4rem 1.65rem 1.2rem;border-bottom:1px solid rgba(0,0,0,0.07);}
+.lcard-top::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;transition:background .25s;}
+.lcard-top.role-patient::before{background:linear-gradient(90deg,#1A4A35,#B8892A);}
+.lcard-top.role-admin::before  {background:linear-gradient(90deg,#1A3A6B,#B8892A);}
+.lcard-top.role-doctor::before {background:linear-gradient(90deg,#6B1F35,#B8892A);}
+
+.role-pill{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:700;padding:3px 9px 3px 7px;border-radius:20px;margin-bottom:9px;letter-spacing:0.7px;text-transform:uppercase;}
+.rp-patient{background:#E6F2EC;color:#1A4A35;border:1px solid rgba(26,74,53,0.2);}
+.rp-admin  {background:#E8EEFA;color:#1A3A6B;border:1px solid rgba(26,58,107,0.2);}
+.rp-doctor {background:#F5E8EC;color:#6B1F35;border:1px solid rgba(107,31,53,0.2);}
+
+.lcard-title{font-family:'Playfair Display',serif;font-size:25px;color:#1C1C1A;margin-bottom:3px;letter-spacing:-0.3px;}
+.lcard-desc{font-size:12.5px;color:#5A5A54;line-height:1.5;}
+.lcard-body{padding:1.35rem 1.65rem 1.5rem;}
+
+/* Demo credentials accordion */
+.cred-acc{margin-bottom:1.15rem;border:1px solid rgba(0,0,0,0.09);border-radius:9px;overflow:hidden;background:#F8F7F3;}
+.cred-toggle{
+  width:100%;display:flex;align-items:center;justify-content:center;gap:8px;
+  padding:9.5px 14px;border:none;background:transparent;cursor:pointer;
+  font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:500;color:#5A5A54;
+  transition:background .12s;
+}
+.cred-toggle:hover{background:rgba(0,0,0,0.03);}
+.caret{width:13px;height:13px;transition:transform .2s;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;}
+.cred-toggle.open .caret:last-child{transform:rotate(180deg);}
+.cred-body{display:none;padding:0 14px 11px;font-size:12px;color:#5A5A54;line-height:1.9;border-top:1px solid rgba(0,0,0,0.07);}
+.cred-body.open{display:block;animation:slideDown .2s ease;}
+.cred-body strong{color:#1C1C1A;font-weight:600;}
+
+/* Form */
+.fgroup{margin-bottom:.95rem;}
+.flabel{display:block;font-size:10px;font-weight:700;color:#9A9890;margin-bottom:5px;letter-spacing:0.9px;text-transform:uppercase;}
+.input-wrap{position:relative;}
+.finput{
+  width:100%;padding:11px 42px 11px 13px;
+  border:1.5px solid rgba(0,0,0,0.13);border-radius:9px;
+  font-family:'Plus Jakarta Sans',sans-serif;font-size:13.5px;color:#1C1C1A;
+  background:#F9F8F4;outline:none;
+  transition:border-color .18s,box-shadow .18s,background .18s;
+}
+.finput::placeholder{color:#C8C5BC;}
+.finput:focus{background:#fff;border-color:#B8892A;box-shadow:0 0 0 3px rgba(184,137,42,0.13);}
+.finput.valid{border-color:#1A4A35;background:#fff;}
+.finput.error{border-color:#C0392B;background:#FEF2F2;box-shadow:0 0 0 3px rgba(192,57,43,0.08);}
+
+.input-icon-right{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:flex;align-items:center;pointer-events:none;}
+.check-icon{color:#1A4A35;}
+.check-icon svg{width:15px;height:15px;}
+.eye-btn{position:absolute;right:11px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#C8C5BC;display:flex;align-items:center;padding:3px;transition:color .14s;z-index:1;}
+.eye-btn:hover{color:#5A5A54;}
+
+.field-err{display:flex;align-items:center;gap:5px;font-size:11.5px;color:#C0392B;margin-top:5px;font-weight:500;}
+.field-err-ico{width:14px;height:14px;border-radius:50%;background:#C0392B;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.field-err-ico svg{width:8px;height:8px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;}
+
+/* Remember me */
+.remember-row{display:flex;align-items:center;gap:8px;margin-bottom:1rem;}
+.remember-row input[type="checkbox"]{width:17px;height:17px;border-radius:4px;accent-color:#1A4A35;cursor:pointer;}
+.remember-row label{font-size:13px;color:#5A5A54;cursor:pointer;user-select:none;}
+
+/* Submit */
+.login-btn{
+  width:100%;padding:12.5px;border:none;border-radius:9px;
+  font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;font-weight:700;
+  color:#fff;cursor:pointer;transition:transform .15s,opacity .15s;
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  position:relative;overflow:hidden;letter-spacing:0.25px;
+}
+.login-btn::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,0.09) 0%,transparent 100%);pointer-events:none;}
+.login-btn:hover{transform:translateY(-1px);opacity:.93;}
+.login-btn:active{transform:scale(.99);}
+.login-btn.loading{opacity:.85;pointer-events:none;}
+.lbtn-patient{background:linear-gradient(135deg,#1A4A35,#2A7050);box-shadow:0 4px 18px rgba(26,74,53,0.30);}
+.lbtn-admin  {background:linear-gradient(135deg,#1A3A6B,#2554A0);box-shadow:0 4px 18px rgba(26,58,107,0.30);}
+.lbtn-doctor {background:linear-gradient(135deg,#6B1F35,#8C2A47);box-shadow:0 4px 18px rgba(107,31,53,0.30);}
+
+.btn-spinner{width:15px;height:15px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;display:none;flex-shrink:0;animation:spin .7s linear infinite;}
+.login-btn.loading .btn-spinner{display:block;}
+
+/* Card footer */
+.card-foot{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:1rem;}
+.card-foot a{font-size:12.5px;color:#9A9890;text-decoration:none;transition:color .14s;display:flex;align-items:center;gap:4px;}
+.card-foot a:hover{color:#1C1C1A;}
+.card-foot a svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;}
+.card-foot-sep{font-size:11px;color:#D0CCC4;}
+
+/* Page footer */
+.rp-foot{margin-top:1.3rem;text-align:center;font-size:11px;color:#C8C5BC;display:flex;align-items:center;justify-content:center;gap:6px;animation:fadeUp .5s .28s ease both;}
+.rp-foot svg{width:11px;height:11px;stroke:#C8C5BC;fill:none;stroke-width:1.8;}
+
+/* Responsive */
+@media(max-width:768px){
+  #login-screen{flex-direction:column;}
+  .lp{width:100%;min-height:260px;padding:2rem 1.4rem 1.4rem;}
+  .lp-illus{max-height:150px;}
+  .rp{padding:1.8rem 1rem;}
+  .lp-quote,.lp-feats{display:none;}
+}
+</style>
+</head>
+<body>
+<div id="login-screen">
+
+<!-- ══ LEFT PANEL ══ -->
+<div class="lp">
+  <div class="lp-stars" id="lp-stars"></div>
+
+  <!-- Gold wave -->
+  <div class="lp-wave">
+    <svg viewBox="0 0 600 160" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style="width:100%;height:100%;">
+      <defs>
+        <linearGradient id="wg1" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%"   stop-color="#B8892A" stop-opacity="0"/>
+          <stop offset="25%"  stop-color="#D4A843" stop-opacity="0.55"/>
+          <stop offset="60%"  stop-color="#F0C060" stop-opacity="0.75"/>
+          <stop offset="85%"  stop-color="#D4A843" stop-opacity="0.45"/>
+          <stop offset="100%" stop-color="#B8892A" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="wg2" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%"   stop-color="#B8892A" stop-opacity="0"/>
+          <stop offset="40%"  stop-color="#C89A30" stop-opacity="0.35"/>
+          <stop offset="70%"  stop-color="#D4A843" stop-opacity="0.5"/>
+          <stop offset="100%" stop-color="#B8892A" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <path d="M-10 130 C90 100,180 82,300 112 C400 138,490 96,610 125" stroke="url(#wg1)" stroke-width="2.2" fill="none"/>
+      <path d="M-10 145 C100 115,210 98,330 124 C430 146,510 108,610 138" stroke="url(#wg2)" stroke-width="1.3" fill="none" opacity="0.7"/>
+      <path d="M-10 115 C70 90,155 74,265 102 C375 130,465 86,610 110" stroke="url(#wg1)" stroke-width="1" fill="none" opacity="0.5"/>
+    </svg>
+  </div>
+
+  <div class="lp-top">
+    <div class="lp-cross">
+      <svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20"/></svg>
+    </div>
+    <div class="lp-brand">E-Hospitality</div>
+    <div class="lp-sub">Integrated Healthcare Suite</div>
+  </div>
+
+  <div class="lp-illus">
+    <svg class="hosp-svg" viewBox="0 0 320 240" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="gb" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%"  stop-color="#C8A060"/>
+          <stop offset="60%" stop-color="#9A7238"/>
+          <stop offset="100%" stop-color="#704E18"/>
+        </linearGradient>
+        <linearGradient id="gw" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%"  stop-color="#D4B070"/>
+          <stop offset="100%" stop-color="#8A6228"/>
+        </linearGradient>
+        <radialGradient id="gg" cx="50%" cy="90%" r="45%">
+          <stop offset="0%"  stop-color="#F0C060" stop-opacity="0.35"/>
+          <stop offset="100%" stop-color="#F0C060" stop-opacity="0"/>
+        </radialGradient>
+        <filter id="glo"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <!-- Ground glow -->
+      <ellipse cx="160" cy="230" rx="120" ry="10" fill="url(#gg)"/>
+      <!-- Road -->
+      <rect x="90" y="220" width="140" height="15" rx="3" fill="rgba(0,0,0,0.22)"/>
+      <rect x="148" y="224" width="5" height="7" rx="1" fill="rgba(255,255,255,0.18)"/>
+      <rect x="160" y="224" width="5" height="7" rx="1" fill="rgba(255,255,255,0.18)"/>
+      <rect x="172" y="224" width="5" height="7" rx="1" fill="rgba(255,255,255,0.18)"/>
+      <!-- Car -->
+      <rect x="104" y="212" width="34" height="11" rx="3" fill="rgba(190,150,70,0.55)"/>
+      <rect x="108" y="207" width="24" height="8"  rx="2" fill="rgba(210,170,90,0.45)"/>
+      <circle cx="111" cy="223" r="3.5" fill="rgba(0,0,0,0.4)"/>
+      <circle cx="131" cy="223" r="3.5" fill="rgba(0,0,0,0.4)"/>
+      <!-- BG buildings -->
+      <rect x="12"  y="148" width="48" height="85"  rx="2" fill="rgba(170,110,45,0.28)"/>
+      <rect x="260" y="140" width="50" height="93"  rx="2" fill="rgba(170,110,45,0.23)"/>
+      <!-- Main building -->
+      <rect x="68"  y="105" width="184" height="120" rx="2" fill="url(#gb)"/>
+      <rect x="68"  y="105" width="184" height="9"   rx="1" fill="rgba(255,210,120,0.28)"/>
+      <!-- Side wings -->
+      <rect x="48"  y="138" width="40"  height="87"  rx="2" fill="url(#gw)"/>
+      <rect x="232" y="138" width="40"  height="87"  rx="2" fill="url(#gw)"/>
+      <!-- Windows row 1 -->
+      <rect x="86"  y="118" width="20" height="14" rx="2" fill="rgba(255,215,130,0.48)"/>
+      <rect x="116" y="118" width="20" height="14" rx="2" fill="rgba(255,215,130,0.68)" filter="url(#glo)"/>
+      <rect x="150" y="118" width="20" height="14" rx="2" fill="rgba(255,215,130,0.42)"/>
+      <rect x="180" y="118" width="20" height="14" rx="2" fill="rgba(255,215,130,0.60)"/>
+      <rect x="212" y="118" width="20" height="14" rx="2" fill="rgba(255,215,130,0.35)"/>
+      <!-- Windows row 2 -->
+      <rect x="86"  y="142" width="20" height="14" rx="2" fill="rgba(255,215,130,0.38)"/>
+      <rect x="116" y="142" width="20" height="14" rx="2" fill="rgba(255,215,130,0.55)"/>
+      <rect x="150" y="142" width="20" height="14" rx="2" fill="rgba(255,215,130,0.62)" filter="url(#glo)"/>
+      <rect x="180" y="142" width="20" height="14" rx="2" fill="rgba(255,215,130,0.40)"/>
+      <rect x="212" y="142" width="20" height="14" rx="2" fill="rgba(255,215,130,0.50)"/>
+      <!-- Windows row 3 -->
+      <rect x="86"  y="166" width="20" height="14" rx="2" fill="rgba(255,215,130,0.50)"/>
+      <rect x="116" y="166" width="20" height="14" rx="2" fill="rgba(255,215,130,0.32)"/>
+      <rect x="150" y="166" width="20" height="14" rx="2" fill="rgba(255,215,130,0.44)"/>
+      <rect x="180" y="166" width="20" height="14" rx="2" fill="rgba(255,215,130,0.58)"/>
+      <rect x="212" y="166" width="20" height="14" rx="2" fill="rgba(255,215,130,0.36)"/>
+      <!-- Entrance -->
+      <rect x="140" y="192" width="40" height="33"  rx="2" fill="rgba(255,215,130,0.15)"/>
+      <rect x="144" y="192" width="14" height="33"  rx="1" fill="rgba(255,215,130,0.28)"/>
+      <rect x="162" y="192" width="14" height="33"  rx="1" fill="rgba(255,215,130,0.22)"/>
+      <!-- Parapet -->
+      <rect x="62"  y="98"  width="196" height="11" rx="2" fill="rgba(215,170,85,0.85)"/>
+      <rect x="42"  y="130" width="46"  height="11" rx="2" fill="rgba(215,170,85,0.65)"/>
+      <rect x="232" y="130" width="46"  height="11" rx="2" fill="rgba(215,170,85,0.65)"/>
+      <!-- Roof -->
+      <rect x="84"  y="90"  width="152" height="12" rx="2" fill="rgba(235,190,95,0.80)"/>
+      <rect x="104" y="80"  width="112" height="13" rx="2" fill="rgba(205,160,65,0.90)"/>
+      <!-- Main cross -->
+      <rect x="150" y="58" width="20"  height="7"  rx="1.5" fill="#E8C060"/>
+      <rect x="155" y="52" width="10"  height="19" rx="1.5" fill="#E8C060"/>
+      <rect x="150" y="58" width="20"  height="7"  rx="1.5" fill="rgba(255,220,100,0.5)" filter="url(#glo)"/>
+      <rect x="155" y="52" width="10"  height="19" rx="1.5" fill="rgba(255,220,100,0.5)" filter="url(#glo)"/>
+      <!-- Wing crosses -->
+      <rect x="60"  y="122" width="12" height="5" rx="1" fill="rgba(232,192,96,0.75)"/>
+      <rect x="64"  y="118" width="5"  height="12" rx="1" fill="rgba(232,192,96,0.75)"/>
+      <rect x="248" y="122" width="12" height="5" rx="1" fill="rgba(232,192,96,0.75)"/>
+      <rect x="252" y="118" width="5"  height="12" rx="1" fill="rgba(232,192,96,0.75)"/>
+      <!-- Plants -->
+      <ellipse cx="58"  cy="210" rx="16" ry="20" fill="rgba(28,76,38,0.58)"/>
+      <ellipse cx="48"  cy="204" rx="11" ry="15" fill="rgba(38,86,48,0.50)"/>
+      <ellipse cx="68"  cy="206" rx="10" ry="13" fill="rgba(24,66,34,0.58)"/>
+      <ellipse cx="262" cy="210" rx="16" ry="20" fill="rgba(28,76,38,0.58)"/>
+      <ellipse cx="272" cy="204" rx="11" ry="15" fill="rgba(38,86,48,0.50)"/>
+      <ellipse cx="252" cy="206" rx="10" ry="13" fill="rgba(24,66,34,0.58)"/>
+    </svg>
+  </div>
+
+  <div class="lp-mid">
+    <div class="lp-quote">"Excellence in care begins with excellence in management."</div>
+    <div class="lp-rule"></div>
+    <div class="lp-feats">
+      <div class="lp-feat">
+        <div class="lp-feat-ico"><svg viewBox="0 0 16 16"><rect x="2" y="8" width="12" height="7" rx="1.5"/><path d="M5 8V5.5a3 3 0 016 0V8"/></svg></div>
+        Role-Based Secure Access Control
+      </div>
+      <div class="lp-feat">
+        <div class="lp-feat-ico"><svg viewBox="0 0 16 16"><circle cx="5.5" cy="5.5" r="2.5"/><path d="M1 14c0-2.76 2.24-5 5-5"/><circle cx="12" cy="8" r="2"/><path d="M9 13c0-1.66 1.34-3 3-3s3 1.34 3 3"/></svg></div>
+        Real-Time Patient &amp; Doctor Portals
+      </div>
+      <div class="lp-feat">
+        <div class="lp-feat-ico"><svg viewBox="0 0 16 16"><rect x="3" y="1" width="10" height="14" rx="1.5"/><path d="M6 5h4M6 8h4M6 11h2"/></svg></div>
+        E-Prescribing &amp; Digital Health Records
+      </div>
+      <div class="lp-feat">
+        <div class="lp-feat-ico"><svg viewBox="0 0 16 16"><rect x="3" y="6" width="10" height="8" rx="1.2"/><path d="M5 6V4.5a3 3 0 016 0V6"/></svg></div>
+        HIPAA Compliant &amp; End-to-End Encrypted
+      </div>
+    </div>
+  </div>
+
+  <div class="lp-foot">&copy; 2026 E-Hospitality Systems &middot; Kollam, Kerala</div>
+</div>
+
+<!-- ══ RIGHT PANEL ══ -->
+<div class="rp">
+  <div class="rp-stars" id="rp-stars"></div>
+  <div class="rp-wrap">
+
+    <div class="rp-head">
+      <div class="rp-head-sub">Secure Portal Access</div>
+      <div class="rp-head-title">Sign in to your account</div>
+    </div>
+
+    <!-- Pill role tabs -->
+    <div class="role-tabs" id="role-tabs">
+      <button class="rtab patient {% if selected_role == 'patient' %}active{% endif %}"
+              type="button" onclick="switchTab('patient')" id="rtab-patient">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.6">
+          <circle cx="8" cy="5.5" r="2.5"/><path d="M2.5 14c0-3.038 2.462-5.5 5.5-5.5s5.5 2.462 5.5 5.5"/>
+        </svg>
+        Patient
+      </button>
+      <div class="rtab-sep"></div>
+      <button class="rtab admin {% if selected_role == 'admin' %}active{% endif %}"
+              type="button" onclick="switchTab('admin')" id="rtab-admin">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.6">
+          <rect x="2" y="8.5" width="12" height="6" rx="1.2"/><path d="M5 8.5V6a3 3 0 016 0v2.5"/>
+        </svg>
+        Admin
+      </button>
+      <div class="rtab-sep"></div>
+      <button class="rtab doctor {% if selected_role == 'doctor' %}active{% endif %}"
+              type="button" onclick="switchTab('doctor')" id="rtab-doctor">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.6">
+          <path d="M8 2v12M4 6h3a1 1 0 002 0h3"/>
+        </svg>
+        Doctor
+      </button>
+    </div>
+
+    <!-- Form -->
+    <form method="post" action="{% url 'accounts:login' %}" id="login-form" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="role" id="role-field" value="{{ selected_role }}"/>
+
+      <div class="login-card">
+        <!-- Card top -->
+        <div class="lcard-top role-{{ selected_role }}" id="lcard-top">
+          <div class="role-pill rp-{{ selected_role }}" id="l-role-pill">
+            {% if selected_role == 'patient' %}
+              <svg width="9" height="9" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="6" r="3" stroke="currentColor" stroke-width="1.6"/><path d="M2 14c0-3.314 2.686-6 6-6s6 2.686 6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              Patient Portal
+            {% elif selected_role == 'admin' %}
+              <svg width="9" height="9" viewBox="0 0 16 16" fill="none"><rect x="2" y="8" width="12" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/><path d="M5 8V5.5a3 3 0 016 0V8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              Admin Panel
+            {% else %}
+              <svg width="9" height="9" viewBox="0 0 16 16" fill="none"><path d="M8 2v12M4 7h3a1 1 0 002 0h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              Doctor Portal
+            {% endif %}
+          </div>
+          <div class="lcard-title" id="l-title">
+            {% if selected_role == 'admin' %}Admin access{% elif selected_role == 'doctor' %}Doctor portal{% else %}Welcome back{% endif %}
+          </div>
+          <div class="lcard-desc" id="l-desc">
+            {% if selected_role == 'admin' %}Restricted to authorised hospital administrators only.{% elif selected_role == 'doctor' %}Access patient records, schedules, and e-prescriptions.{% else %}Sign in to view your health records and appointments.{% endif %}
+          </div>
+        </div>
+
+        <!-- Card body -->
+        <div class="lcard-body">
+
+          <!-- Demo credentials accordion -->
+          <div class="cred-acc">
+            <button class="cred-toggle" type="button" onclick="toggleCreds()" id="cred-btn">
+              <svg class="caret" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg>
+              Show demo credentials
+              <svg class="caret" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg>
+            </button>
+            <div class="cred-body" id="cred-body">
+              <div id="cred-content">
+                {% if selected_role == 'patient' %}Email: <strong>patient@ehospital.com</strong><br>Password: <strong>Patient@123</strong>
+                {% elif selected_role == 'admin' %}Email: <strong>admin@ehospital.com</strong><br>Password: <strong>Admin@456</strong>
+                {% else %}Email: <strong>doctor@ehospital.com</strong><br>Password: <strong>Doctor@789</strong>{% endif %}
+              </div>
+            </div>
+          </div>
+
+          {% if error %}
+          <div class="field-err" style="margin-bottom:10px;">
+            <div class="field-err-ico"><svg viewBox="0 0 10 10"><path d="M5 2v3M5 7v.5" stroke-linecap="round"/></svg></div>
+            {{ error }}
+          </div>
+          {% endif %}
+
+          <!-- Email -->
+          <div class="fgroup">
+            <label class="flabel" for="l-user">Email / Username</label>
+            <div class="input-wrap">
+              <input class="finput{% if error %} error{% endif %}" type="text" id="l-user" name="username"
+                     placeholder="your@email.com" autocomplete="username"
+                     value="{{ request.POST.username|default:'' }}"/>
+              <span class="input-icon-right check-icon" id="email-check" style="display:none;">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+                  <path d="M3 8l3.5 3.5L13 5"/>
+                </svg>
+              </span>
+            </div>
+            <div class="field-err" id="email-err" style="display:none;">
+              <div class="field-err-ico"><svg viewBox="0 0 10 10"><path d="M5 2v3M5 7v.5" stroke-linecap="round"/></svg></div>
+              <span id="email-err-txt">Please enter a valid email address</span>
+            </div>
+          </div>
+
+          <!-- Password -->
+          <div class="fgroup">
+            <label class="flabel" for="l-pass">Password</label>
+            <div class="input-wrap">
+              <input class="finput{% if error %} error{% endif %}" type="password" id="l-pass" name="password"
+                     placeholder="Enter your password" autocomplete="current-password"/>
+              <button class="eye-btn" type="button" onclick="toggleEye()" id="l-eye" aria-label="Toggle password visibility">
+                <svg id="eye-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              </button>
+            </div>
+            <div class="field-err" id="pass-err" style="display:none;">
+              <div class="field-err-ico"><svg viewBox="0 0 10 10"><path d="M5 2v3M5 7v.5" stroke-linecap="round"/></svg></div>
+              <span id="pass-err-txt">Please enter your password</span>
+            </div>
+          </div>
+
+          <!-- Remember me -->
+          <div class="remember-row">
+            <input type="checkbox" id="remember-me" name="remember_me"/>
+            <label for="remember-me">Remember me</label>
+          </div>
+
+          <!-- Submit -->
+          <button class="login-btn lbtn-{{ selected_role }}" id="l-btn" type="submit">
+            <div class="btn-spinner" id="btn-spinner"></div>
+            <span id="btn-text">Sign in to {% if selected_role == 'admin' %}Admin Panel{% elif selected_role == 'doctor' %}Doctor Portal{% else %}Patient Portal{% endif %}</span>
+          </button>
+
+          <!-- Card footer -->
+          <div class="card-foot">
+            <a href="#">Forgot your password?</a>
+            <span class="card-foot-sep">&middot;</span>
+            <a href="#">
+              <svg viewBox="0 0 16 16" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="6" r="2.5"/><path d="M2.5 14c0-3.038 2.462-5.5 5.5-5.5s5.5 2.462 5.5 5.5"/></svg>
+              Create account
+            </a>
+          </div>
+
+        </div><!-- /lcard-body -->
+      </div><!-- /login-card -->
+    </form>
+
+    <div class="rp-foot">
+      <svg viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="8" rx="1.5" stroke="currentColor" stroke-width="1.5"/><path d="M5 7V5.5a3 3 0 016 0V7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      End-to-end encrypted &nbsp;&middot;&nbsp; HIPAA Compliant
+    </div>
+
+  </div>
+</div>
+
+</div><!-- /#login-screen -->
+
+<script>
+const ROLE_META = {
+  patient:{pillClass:'rp-patient',btnClass:'lbtn-patient',topClass:'role-patient',btnText:'Sign in to Patient Portal',cardTitle:'Welcome back',cardDesc:'Sign in to view your health records and appointments.',pillHTML:'<svg width="9" height="9" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="6" r="3" stroke="currentColor" stroke-width="1.6"/><path d="M2 14c0-3.314 2.686-6 6-6s6 2.686 6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> Patient Portal',email:'patient@ehospital.com',password:'Patient@123'},
+  admin:  {pillClass:'rp-admin',  btnClass:'lbtn-admin',  topClass:'role-admin',  btnText:'Sign in to Admin Panel',   cardTitle:'Admin access',  cardDesc:'Restricted to authorised hospital administrators only.',  pillHTML:'<svg width="9" height="9" viewBox="0 0 16 16" fill="none"><rect x="2" y="8" width="12" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/><path d="M5 8V5.5a3 3 0 016 0V8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> Admin Panel',  email:'admin@ehospital.com',  password:'Admin@456'},
+  doctor: {pillClass:'rp-doctor', btnClass:'lbtn-doctor', topClass:'role-doctor', btnText:'Sign in to Doctor Portal', cardTitle:'Doctor portal', cardDesc:'Access patient records, schedules, and e-prescriptions.',   pillHTML:'<svg width="9" height="9" viewBox="0 0 16 16" fill="none"><path d="M8 2v12M4 7h3a1 1 0 002 0h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> Doctor Portal', email:'doctor@ehospital.com', password:'Doctor@789'},
+};
+
+function switchTab(role) {
+  const m = ROLE_META[role];
+  document.getElementById('role-field').value = role;
+  ['patient','admin','doctor'].forEach(r => {
+    const el = document.getElementById('rtab-'+r);
+    el.className = 'rtab ' + r + (r===role?' active':'');
+  });
+  document.getElementById('lcard-top').className = 'lcard-top ' + m.topClass;
+  const pill = document.getElementById('l-role-pill');
+  pill.className = 'role-pill ' + m.pillClass;
+  pill.innerHTML = m.pillHTML;
+  document.getElementById('l-title').textContent  = m.cardTitle;
+  document.getElementById('l-desc').textContent   = m.cardDesc;
+  document.getElementById('cred-content').innerHTML = 'Email: <strong>'+m.email+'</strong><br>Password: <strong>'+m.password+'</strong>';
+  const btn = document.getElementById('l-btn');
+  btn.className = 'login-btn ' + m.btnClass;
+  document.getElementById('btn-text').textContent = m.btnText;
+  clearErrors();
+}
+
+function toggleCreds() {
+  const body = document.getElementById('cred-body');
+  const btn  = document.getElementById('cred-btn');
+  const open = body.classList.toggle('open');
+  btn.classList.toggle('open', open);
+}
+
+let eyeOpen = false;
+function toggleEye() {
+  eyeOpen = !eyeOpen;
+  document.getElementById('l-pass').type = eyeOpen ? 'text' : 'password';
+  document.getElementById('eye-icon').innerHTML = eyeOpen
+    ? '<path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>'
+    : '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+}
+
+/* Live email validation */
+const emailEl = document.getElementById('l-user');
+emailEl.addEventListener('input', function(){
+  const v = this.value.trim();
+  const ok = v && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+  const chk = document.getElementById('email-check');
+  const err = document.getElementById('email-err');
+  if (!v) { this.classList.remove('valid','error'); chk.style.display='none'; err.style.display='none'; }
+  else if (ok) { this.classList.add('valid'); this.classList.remove('error'); chk.style.display='flex'; err.style.display='none'; }
+  else { this.classList.add('error'); this.classList.remove('valid'); chk.style.display='none'; document.getElementById('email-err-txt').textContent='Please enter a valid email address'; err.style.display='flex'; }
+});
+emailEl.addEventListener('focus', function(){ this.classList.remove('error'); document.getElementById('email-err').style.display='none'; });
+document.getElementById('l-pass').addEventListener('focus', function(){ this.classList.remove('error'); document.getElementById('pass-err').style.display='none'; });
+
+function clearErrors() {
+  emailEl.classList.remove('error','valid');
+  document.getElementById('l-pass').classList.remove('error');
+  document.getElementById('email-check').style.display='none';
+  document.getElementById('email-err').style.display='none';
+  document.getElementById('pass-err').style.display='none';
+}
+
+document.getElementById('login-form').addEventListener('submit', function(e) {
+  const u = emailEl.value.trim();
+  const p = document.getElementById('l-pass').value.trim();
+  let ok = true;
+  if (!u || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(u)) {
+    emailEl.classList.add('error'); document.getElementById('email-err-txt').textContent = u ? 'Please enter a valid email address' : 'Please enter your email address'; document.getElementById('email-err').style.display='flex'; ok=false;
+  }
+  if (!p) { document.getElementById('l-pass').classList.add('error'); document.getElementById('pass-err').style.display='flex'; ok=false; }
+  if (!ok) { e.preventDefault(); return; }
+  const btn = document.getElementById('l-btn');
+  btn.classList.add('loading');
+  document.getElementById('btn-text').textContent = 'Signing in\u2026';
+});
+
+/* Particles */
+function makeStars(id, n, cls) {
+  const el = document.getElementById(id); if(!el) return;
+  for(let i=0;i<n;i++){
+    const s=document.createElement('div');
+    const lg = Math.random()<0.12;
+    s.className = (cls||'lp-star') + (lg?' lg':'');
+    s.style.cssText='left:'+Math.random()*100+'%;top:'+Math.random()*100+'%;--dur:'+(2.5+Math.random()*4)+'s;--delay:'+Math.random()*5+'s;'+(lg?'width:'+(2+Math.random()*1.5)+'px;height:'+(2+Math.random()*1.5)+'px':'');
+    el.appendChild(s);
+  }
+}
+makeStars('lp-stars',52);
+makeStars('rp-stars',18,'rp-star');
+</script>
+</body>
+</html>

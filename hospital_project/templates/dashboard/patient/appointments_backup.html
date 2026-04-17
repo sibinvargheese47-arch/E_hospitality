@@ -1,0 +1,52 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block title %}Appointments — E-Hospitality{% endblock %}
+{% block page_title %}My Appointments{% endblock %}
+{% block page_sub %}All scheduled and past appointments{% endblock %}
+{% block notif_badge %}{{ appointments.count }} total{% endblock %}
+
+{% block nav_items %}
+<a href="{% url 'patient:dashboard' %}" class="nav-item" data-role="patient">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="1.5" y="1.5" width="13" height="13" rx="2"/><path d="M5 8h6M8 5v6"/></svg>Dashboard
+</a>
+<a href="{% url 'patient:appointments' %}" class="nav-item active" data-role="patient">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="1.5" y="3" width="13" height="11.5" rx="1.8"/><path d="M5.5 1.5v3M10.5 1.5v3M1.5 7h13"/></svg>Appointments
+</a>
+<a href="{% url 'patient:medical_history' %}" class="nav-item" data-role="patient">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M8 13.5S1.5 9.5 1.5 5.5a3 3 0 015.5-1.65A3 3 0 0114.5 5.5c0 4-6.5 8-6.5 8z"/></svg>Medical History
+</a>
+<a href="{% url 'patient:prescriptions' %}" class="nav-item" data-role="patient">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="3.5" y="1.5" width="9" height="13" rx="1.5"/><path d="M6 5.5h4M6 8h4M6 10.5h2"/></svg>Prescriptions
+</a>
+<a href="{% url 'patient:billing' %}" class="nav-item" data-role="patient">
+  <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="1.5" y="4" width="13" height="9" rx="1.8"/><path d="M1.5 7.5h13"/></svg>Billing
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-head">
+    <span class="panel-title">All Appointments</span>
+    <span class="panel-action">{{ appointments.count }} records</span>
+  </div>
+  {% if appointments %}
+  <div class="appt-list">
+    {% for appt in appointments %}
+    <div class="appt-row">
+      <div class="appt-time" style="width:90px;font-size:10.5px;">{{ appt.appointment_date|date:"M d" }}<br>{{ appt.appointment_date|date:"g:i A" }}</div>
+      <div class="appt-dot" style="background:{% if appt.status == 'confirmed' or appt.status == 'completed' %}var(--forest){% elif appt.status == 'pending' %}var(--warn){% else %}var(--burgundy){% endif %}"></div>
+      <div class="appt-info">
+        <div class="appt-name">Dr. {{ appt.doctor.get_full_name|default:appt.doctor.username }}</div>
+        <div class="appt-dept">{{ appt.department }}{% if appt.location %} · {{ appt.location }}{% endif %}</div>
+        {% if appt.notes %}<div class="appt-dept" style="margin-top:2px;font-style:italic;">{{ appt.notes }}</div>{% endif %}
+      </div>
+      <span class="status-pill {{ appt.status_class }}">{{ appt.get_status_display }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div style="text-align:center;padding:48px 0;color:var(--text3);font-size:13px;">
+    No appointments found.<br>Contact reception to book an appointment.
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
